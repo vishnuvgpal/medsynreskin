@@ -34,6 +34,7 @@ export const useMedaskDoctorsUiStore = defineStore('medaskDoctorsUi', () => {
   /** Wide screens only: the menu folded down to a narrow strip of icons. Remembered on this browser. */
   const isSidebarCollapsed = ref<boolean>(readSavedFlag(SIDEBAR_COLLAPSED_KEY))
   const isSearchOpen = ref<boolean>(false)
+  const isUsageOpen = ref<boolean>(false)
   const toastQueue = ref<DoctorsToast[]>([])
   const confirmDialog = ref<DoctorsConfirmDialogState | null>(null)
   const searchState = ref<DoctorSearchState>({
@@ -68,6 +69,16 @@ export const useMedaskDoctorsUiStore = defineStore('medaskDoctorsUi', () => {
 
   function closeSearch(): void {
     isSearchOpen.value = false
+  }
+
+  /** The usage dialog, opened from the account menu or the question box. */
+  function openUsage(): void {
+    isMobileSidebarOpen.value = false
+    isUsageOpen.value = true
+  }
+
+  function closeUsage(): void {
+    isUsageOpen.value = false
   }
 
   async function updateSearchQuery(params: { query: string }): Promise<void> {
@@ -152,6 +163,7 @@ export const useMedaskDoctorsUiStore = defineStore('medaskDoctorsUi', () => {
     isMobileSidebarOpen,
     isSidebarCollapsed,
     isSearchOpen,
+    isUsageOpen,
     toastQueue,
     confirmDialog,
     searchState,
@@ -161,6 +173,8 @@ export const useMedaskDoctorsUiStore = defineStore('medaskDoctorsUi', () => {
     toggleSidebarCollapsed,
     openSearch,
     closeSearch,
+    openUsage,
+    closeUsage,
     updateSearchQuery,
     focusNextSearchResult,
     focusPreviousSearchResult,

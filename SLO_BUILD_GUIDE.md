@@ -15,7 +15,7 @@ A design reskin of the doctor app that is live today. Same features, same APIs, 
 |---|---|
 | This repository (`medsynreskin`) | The reference build: your production code with the reskin applied |
 | The click-through | The same build running on sample data, so you can see every screen |
-| The states page (`/states` on the click-through, `/mda/states` locally) | All 129 states, one link each. Add `&theme=dark` for dark mode |
+| The states page (`/states` on the click-through, `/mda/states` locally) | All 126 states, one link each. Add `&theme=dark` for dark mode |
 | `REFERENCE_BUILD.md` | Every change by area, what was left as production has it, and what to confirm |
 | The Figma files | The design source: design system, web app |
 
@@ -44,6 +44,7 @@ Be explicit about these in the specs, so Slo does not restyle something that is 
 |---|---|---|
 | Summary | A panel beside the chat | A dialog over the chat; full screen on a phone |
 | A refused or failed file | A toast | A message inside the question box |
+| Usage | A card in the menu, always visible, with a daily bar and "Resets at 12:00 AM" | A dialog opened from the account menu. Credits only; no daily bar and no reset time |
 | Menu | Dark blue | Light, and folds to a strip of icons |
 | Files panel | Opens by itself on a conversation | Starts closed |
 | Profile in Settings | Always editable | Shown first, edited on request |
@@ -75,7 +76,7 @@ Six requests, in this order. Each one leaves the app working and can be merged b
 | # | Request | Depends on |
 |---|---|---|
 | 1 | Design foundations and dark mode | none |
-| 2 | App shell: menu, search, usage card, dialogs, toasts, error pages | 1 |
+| 2 | App shell: menu, search, usage dialog, dialogs, toasts, error pages | 1 |
 | 3 | Chat: empty chat, conversation, question box, files panel, top bar | 1, 2 |
 | 4 | Summary as a dialog | 1, 3 |
 | 5 | Sign-in and onboarding | 1 |
@@ -132,21 +133,27 @@ The token and shared style files under <reference>/src/assets/css.
 ```
 ## What this is
 The parts of the app that stay on screen around every page: the menu, the
-search, the usage card, the profile menu, and the dialogs, toasts and
+search, the usage dialog, the profile menu, and the dialogs, toasts and
 full-page messages. They get the new design and the states a doctor meets
 when something goes wrong.
 
 ## Rules
 - The menu is light, not dark blue. It has the logo, "Search chats",
-  "New chat", the chat history, usage, and the profile.
+  "New chat", the chat history, and the profile.
 - Search, "New chat" and the history scroll together. The logo stays at
-  the top; usage and the profile stay at the bottom.
+  the top; the profile stays at the bottom.
 - On wide screens the menu folds to a strip of icons and remembers the
   choice on that browser. New chat and search stay reachable when folded.
 - Search opens on recent chats before anything is typed. Ctrl K opens it.
-- The usage card keeps every field and message it shows today (team,
-  credits, the no-credits notices, over limit, unmetered, measurement
-  gaps). Only its look changes.
+- Usage moves out of the menu. The account menu gains a Usage item
+  between Account settings and Log out. It opens a dialog; on a phone
+  the dialog is a sheet from the bottom.
+- The dialog keeps every credit field and message the usage card shows
+  today (team, available credits, credits used, the no-credits notices,
+  over limit, unmetered, measurement gaps).
+- The "Today's usage" bar and its "Resets at" line are not shown. That
+  percentage is only a count of today's questions, and plans can be
+  weekly, monthly or yearly, so no reset time is stated anywhere.
 - Deleting a chat asks first. There is no Undo.
 - Logging out asks first.
 - Offline is decided in the browser, not by the server: the browser's
@@ -170,14 +177,13 @@ when something goes wrong.
 Nothing beyond the rules above.
 
 ## Done when
-- States C9, C11, T8, S3, S4, S5, S7 and S8 on the states page match the
+- States C9, C11, T8, T10, S3, S4, S5, S7 and S8 on the states page match the
   reference build in light and dark, on a wide screen and on a phone.
-- The usage card's existing tests pass unchanged.
+- The usage card's existing tests pass unchanged. The card gains one
+  prop that hides the daily bar; its default keeps today's behaviour.
 
 ## Open questions
-- The usage bar turns amber at 75 percent and red at 100. The server
-  does not act on this percentage. Keep the colours, or drop them?
-  Owner: product.
+None.
 
 ## Screens and references
 <reference>/REFERENCE_BUILD.md, sections "Menu (sidebar)" and "Settings
@@ -212,6 +218,12 @@ files panel and the top bar, in the new design.
 - On a phone the chat's bar shows the buttons only, because the phone top
   bar already carries the title. Toasts show under the top bar, not over
   the question box.
+- The question box has no usage warning. It is switched off, with "Your
+  budget is used up" and a View usage link, only when credit accounting
+  is enforced and the usage answer says the doctor has no credits to
+  spend: available credits at or below zero, over limit, or an
+  allocation that is not allocated, inactive or expired. The message
+  does not say when credits return.
 - All five speed modes stay.
 - There is no Stop button and no answer feedback.
 
@@ -229,13 +241,9 @@ The summary panel (request 4). Any change to the chat API or the stream.
   The server writes that text freely, so a reworded message falls back
   to "Working on your answer". Is a fixed status code from the server
   wanted later? Owner: backend.
-- The reference build shows a notice in the question box at 75 percent
-  usage and switches the box off at 100. The server does not stop
-  questions on this percentage. It refuses a question only for credits
-  (insufficient_credits, no_active_credit_allocation). Decide before
-  building: drop the percentage states, or drive them from credits.
-  Do not build the switch-off at 100 percent as it stands.
-  Owner: product.
+- When the server refuses a question for credits (402 or 403) while
+  the box was still open, the doctor sees the ordinary failure. Does
+  that refusal need its own message? Owner: product.
 
 ## Screens and references
 <reference>/REFERENCE_BUILD.md, sections "Chat" and "Top bar".
@@ -363,7 +371,7 @@ Production today has few of these states. The tables say, for each one, who deci
 
 "Browser" means the front end decides alone and nothing is needed from the server. "Server" means the front end reacts to an answer the server already gives.
 
-The states page marks the same thing with a dot: green reads an answer the server gives today (39), grey is front end only (61), amber depends on a specific code or message (29).
+The states page marks the same thing with a dot: green reads an answer the server gives today (38), grey is front end only (61), amber depends on a specific code or message (27).
 
 ### Connection and session
 
@@ -426,7 +434,7 @@ One caution on offline: the browser reports "online" when the device has a netwo
 | Drag a file over the question box | Browser | Drag events | Yes. Restyled |
 | Files panel: empty, list, sources | Server | The conversation's documents and cited sources | Yes. Restyled |
 
-### Menu, search and usage
+### Menu, search, usage and budget
 
 | State | Decided by | Trigger | In production today |
 |---|---|---|---|
@@ -436,9 +444,10 @@ One caution on offline: the browser reports "online" when the device has a netwo
 | Log out confirm | Browser | Before the existing log out call | No. Logs out at once |
 | Search: recent chats, results, none | Server | The existing search call | Partly. Recent chats before typing is new |
 | Search: searching | Browser | While the search call runs | No |
-| Usage card: team, credits, unmetered, not allocated, inactive, expired, over limit, measurement gaps | Server | Fields of the usage answer (`allocation_state`, `is_over_limit` and the rest) | Yes. Restyled only |
-| Usage bar amber at 75, red at 100 | Browser | Colour from the percentage the server sends. The percentage is questions asked today out of 100 and the server does not act on it | No |
-| Question box notice at 75, switched off at 100 | Browser | The same percentage | No. See "Decisions to take" |
+| Usage dialog: team, credits, unmetered, not allocated, inactive, expired, over limit, measurement gaps | Server | Fields of the usage answer (`allocation_state`, `available_allocation_credits`, `is_over_limit` and the rest). Opened from the account menu | Partly. The same figures sit in a card in the menu |
+| "Today's usage" bar and "Resets at 12:00 AM" | Server | A count of today's questions out of 100, reset at midnight UTC. The server does not act on it, and the reset label is fixed text | Yes. Not shown in the reskin |
+| Budget used up (question box off) | Server | Credit accounting is enforced and the usage answer shows no credits to spend. The server refuses the next question with 402 `insufficient_credits` | No. The doctor sees the server's text after asking |
+| No budget available (question box off) | Server | Allocation state is `not_allocated`, `inactive_subscription` or `expired`. The server refuses with 403 `no_active_credit_allocation` | No |
 | Summarise button hidden | Server | The bootstrap answer says the summary plugin is off | Yes |
 | Summary: being written, ready, failed | Server | The summary's status from the plugin | Yes. Now in a dialog |
 
@@ -455,8 +464,8 @@ One caution on offline: the browser reports "online" when the device has a netwo
 
 These came out of reading the server code. Each one changes what gets built.
 
-1. **Usage at the limit.** The reference build switches the question box off at 100 percent of "today's usage". The server does not. The percentage is only a count of today's questions out of 100. What the server enforces is credits: it refuses a new question with 402 `insufficient_credits` or 403 `no_active_credit_allocation`, and only when credit enforcement is switched on for the deployment. Suggested: drop the 75 and 100 percent states from the question box, and show a clear message when the server refuses a question for credits. Until this is decided, do not build the percentage switch-off.
-2. **A question refused for credits.** There is no designed state for the 402 and 403 refusals above. Today the doctor sees the server's text. This needs a short message in the question box, for example "Your team has no credits left. Ask your administrator." Wording to be agreed.
+1. **A question refused for credits while the box was open.** The box follows the usage answer. If credits run out between two refreshes, the server still refuses with 402 or 403 and the doctor sees the ordinary failure. Decide whether that refusal needs its own message.
+2. **When credits return.** The usage answer does not carry the plan, its period or its end date, so the screen cannot say when the budget refills. Showing that would need a small addition to the usage answer on the server.
 3. **Status words.** The friendly words depend on matching the server's free text. It works today and fails safe. A fixed status code on the stream would make it reliable. Not needed for the reskin.
 4. **Offline banner on a phone.** It sits over the Documents and Summarise row while it shows. Accept it, or move it into the page so it pushes the content down.
 5. **Deactivated account and access code service down.** Both show the server's text in the ordinary error line. Decide whether either needs its own message.

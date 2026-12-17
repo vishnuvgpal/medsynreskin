@@ -7,9 +7,14 @@ import type {
   DoctorsUsageSnapshot,
 } from '@/types/medaskDoctors'
 
-const props = defineProps<{
-  usage: DoctorsUsageSnapshot | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    usage: DoctorsUsageSnapshot | null
+    /** The day's question count and its reset line. The usage dialog leaves it out. */
+    showDailyUsage?: boolean
+  }>(),
+  { showDailyUsage: true },
+)
 
 const DEFAULT_RESETS_AT_LABEL: string = 'Resets at 12:00 AM'
 const UNMETERED_COPY: string =
@@ -78,24 +83,18 @@ const partiallyMeasuredUsageCount: ComputedRef<number> = computed<number>(
 const unmeasuredUsageCount: ComputedRef<number> = computed<number>(
   (): number => props.usage?.unmeasured_usage_count ?? 0,
 )
-// The bar turns amber, then red, as the day's usage climbs. Colour only: the
-// figures and wording are the server's.
-const NEAR_LIMIT_PERCENTAGE: number = 75
-const LIMIT_PERCENTAGE: number = 100
-const level: ComputedRef<'ok' | 'near' | 'out'> = computed<'ok' | 'near' | 'out'>(
-  (): 'ok' | 'near' | 'out' => {
-    if (dailyPercentage.value >= LIMIT_PERCENTAGE) return 'out'
-    if (dailyPercentage.value >= NEAR_LIMIT_PERCENTAGE) return 'near'
-    return 'ok'
-  },
-)
 const hasMeasurementGaps: ComputedRef<boolean> = computed<boolean>(
   (): boolean => partiallyMeasuredUsageCount.value > 0 || unmeasuredUsageCount.value > 0,
 )
 </script>
 
 <template>
-  <div class="doctors-usage-card" :class="`is-${level}`" data-testid="doctors-usage-card">
+  <div
+    class="doctors-usage-card"
+    :class="{ 'is-plain': !props.showDailyUsage }"
+    data-testid="doctors-usage-card"
+  >
+    <template v-if="props.showDailyUsage">
     <div class="doctors-usage-header">
       <span>Today&apos;s usage</span>
       <span class="doctors-usage-value">{{ dailyPercentage }}%</span>
@@ -114,6 +113,7 @@ const hasMeasurementGaps: ComputedRef<boolean> = computed<boolean>(
       />
     </div>
     <div class="doctors-usage-footer">{{ resetsAtLabel }}</div>
+    </template>
 
     <p
       v-if="isUnmetered"
@@ -225,14 +225,18 @@ const hasMeasurementGaps: ComputedRef<boolean> = computed<boolean>(
   @include m.text-xs;
 }
 
-.doctors-usage-card.is-near {
-  .doctors-usage-value { color: var(--text-warning-primary); }
-  .doctors-usage-bar { background-color: var(--fg-warning-primary); }
-}
+/* Inside the usage dialog: no frame of its own, and larger rows. */
+.doctors-usage-card.is-plain {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
 
-.doctors-usage-card.is-out {
-  .doctors-usage-value { color: var(--text-error-primary); }
-  .doctors-usage-bar { background-color: var(--bg-error-solid); }
+  .doctors-usage-note:first-child,
+  .doctors-usage-accounting:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 
 .doctors-usage-note {

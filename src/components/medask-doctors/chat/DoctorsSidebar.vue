@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 import { useMedaskDoctorsConversationHistory } from '@/composables/useMedaskDoctorsConversationHistory'
 import DoctorsProfileFooter from '@/components/medask-doctors/chat/DoctorsProfileFooter.vue'
 import DoctorsSidebarChatItem from '@/components/medask-doctors/chat/DoctorsSidebarChatItem.vue'
-import DoctorsUsageCard from '@/components/medask-doctors/chat/DoctorsUsageCard.vue'
 import DoctorsIcon from '@/components/medask-doctors/shared/DoctorsIcon.vue'
 import DoctorsLogo from '@/components/medask-doctors/shared/DoctorsLogo.vue'
 import { MEDASK_DOCTORS_FLAGS } from '@/lib/medaskDoctorsFlags'
@@ -24,7 +23,7 @@ const chatStore = useMedaskDoctorsChatStore()
 const uiStore = useMedaskDoctorsUiStore()
 const router = useRouter()
 const { isHydrated, isSignedIn } = storeToRefs(authStore)
-const { usage, conversations } = storeToRefs(chatStore)
+const { conversations } = storeToRefs(chatStore)
 const { groups } = useMedaskDoctorsConversationHistory({ conversations })
 const historyHeadingId: string = useId()
 let hasStartedSidebarLoad: boolean = false
@@ -167,7 +166,7 @@ function handleSearch(): void {
     <!--
       Search, "New chat" and the chat history scroll together as one panel, as
       in Claude's menu, so a long history is not squeezed into a small box. The
-      logo stays at the top and usage and the profile stay at the bottom.
+      logo stays at the top and the profile stays at the bottom.
     -->
     <div class="doctors-sidebar-scroll">
       <!-- The "new" row is outlined, not filled: the one filled button on a screen sits in the page itself. -->
@@ -260,7 +259,6 @@ function handleSearch(): void {
         </div>
       </div>
     </div>
-    <DoctorsUsageCard :usage="usage" />
     <DoctorsProfileFooter :summary="chatStore.sidebarSummary" />
   </aside>
 </template>
@@ -365,7 +363,6 @@ function handleSearch(): void {
     overflow-x: hidden;
   }
 
-  :deep(.doctors-usage-card),
   :deep(.doctors-profile-footer) {
     flex-shrink: 0;
   }

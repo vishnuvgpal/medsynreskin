@@ -156,27 +156,26 @@ const CHAT: DemoScenario[] = [
   { id: 'c15-off', screenId: 'C15', screen: 'Summarise this chat', label: 'Plugin switched off: no Summarise button', path: '/chat/chat-2', session: 'active', flags: ['summary-off'], note: 'The server switches the summary plugin on or off in the bootstrap answer.' },
 
   // C9 Menu (history and usage)
-  { id: 'c9-filled', screenId: 'C9', screen: 'Menu (history and usage)', label: 'History filled', path: '/chat/chat-1', session: 'active' },
-  { id: 'c9-empty', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Empty history', path: '/chat', session: 'active', flags: ['history-empty'] },
-  { id: 'c9-collapsed', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Menu collapsed to icons', path: '/chat/chat-1', session: 'active', flags: ['menu-collapsed'], note: 'Wide screens only. The conversation widens to use the room.' },
-  { id: 'c9-loading', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Loading history', path: '/chat', session: 'active', answers: { 'GET /conversations': 'slow' } },
-  { id: 'c9-usage-low', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Usage low', path: '/chat', session: 'active', flags: ['usage-12'] },
-  { id: 'c9-usage-near', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Usage near limit', path: '/chat', session: 'active', flags: ['usage-78'] },
-  { id: 'c9-usage-out', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Usage used up', path: '/chat', session: 'active', flags: ['usage-100'] },
-  { id: 'c9-credits', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: team, available and used', path: '/chat', session: 'active' },
-  { id: 'c9-credits-over', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: over limit', path: '/chat', session: 'active', flags: ['credits-over'] },
-  { id: 'c9-credits-none', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: none allocated yet', path: '/chat', session: 'active', flags: ['credits-none'] },
-  { id: 'c9-credits-inactive', screenId: 'C9', screen: 'Menu (history and usage)', label: "Credits: team's subscription not active", path: '/chat', session: 'active', flags: ['credits-inactive'] },
-  { id: 'c9-credits-expired', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: allocation expired', path: '/chat', session: 'active', flags: ['credits-expired'] },
-  { id: 'c9-credits-unmetered', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: unmetered', path: '/chat', session: 'active', flags: ['credits-unmetered'] },
-  { id: 'c9-credits-gaps', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: some usage not fully measured', path: '/chat', session: 'active', flags: ['credits-gaps'] },
-  { id: 'c9-row-menu', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Chat row menu', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }] },
-  { id: 'c9-rename', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Renaming a chat', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }, { click: '.doctors-sidebar-chat-menu-item' }] },
-  { id: 'c9-delete', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Delete a chat: confirm', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }, { click: '.doctors-sidebar-chat-menu-item.is-danger' }] },
+  { id: 'c9-filled', screenId: 'C9', screen: 'Menu (history)', label: 'History filled', path: '/chat/chat-1', session: 'active' },
+  { id: 'c9-empty', screenId: 'C9', screen: 'Menu (history)', label: 'Empty history', path: '/chat', session: 'active', flags: ['history-empty'] },
+  { id: 'c9-collapsed', screenId: 'C9', screen: 'Menu (history)', label: 'Menu collapsed to icons', path: '/chat/chat-1', session: 'active', flags: ['menu-collapsed'], note: 'Wide screens only. The conversation widens to use the room.' },
+  { id: 'c9-loading', screenId: 'C9', screen: 'Menu (history)', label: 'Loading history', path: '/chat', session: 'active', answers: { 'GET /conversations': 'slow' } },
+  { id: 'c9-row-menu', screenId: 'C9', screen: 'Menu (history)', label: 'Chat row menu', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }] },
+  { id: 'c9-rename', screenId: 'C9', screen: 'Menu (history)', label: 'Renaming a chat', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }, { click: '.doctors-sidebar-chat-menu-item' }] },
+  { id: 'c9-delete', screenId: 'C9', screen: 'Menu (history)', label: 'Delete a chat: confirm', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }, { click: '.doctors-sidebar-chat-menu-item.is-danger' }] },
 
   // S8 Confirm dialog / T8 Log out
   { id: 't8-menu', screenId: 'T8', screen: 'Log out', label: 'Account menu open', path: '/chat', session: 'active', steps: [{ click: '.doctors-profile-trigger' }] },
   { id: 't8-confirm', screenId: 'T8', screen: 'Log out', label: 'Confirm', path: '/chat', session: 'active', steps: [{ click: '.doctors-profile-trigger' }, { click: '.doctors-profile-menu-item:last-child' }] },
+
+  // T10 Usage. Opened from the account menu. Production's usage figures, in a dialog.
+  { id: 't10-credits', screenId: 'T10', screen: 'Usage', label: 'Team, available and used credits', path: '/chat', session: 'active', steps: [{ click: '.doctors-profile-trigger' }, { click: '[data-testid="doctors-profile-usage"]' }] },
+  { id: 't10-over', screenId: 'T10', screen: 'Usage', label: 'Over limit', path: '/chat', session: 'active', flags: ['credits-over'], steps: [{ click: '.doctors-profile-trigger' }, { click: '[data-testid="doctors-profile-usage"]' }] },
+  { id: 't10-none', screenId: 'T10', screen: 'Usage', label: 'No credits allocated yet', path: '/chat', session: 'active', flags: ['credits-none'], steps: [{ click: '.doctors-profile-trigger' }, { click: '[data-testid="doctors-profile-usage"]' }] },
+  { id: 't10-inactive', screenId: 'T10', screen: 'Usage', label: "Team's subscription not active", path: '/chat', session: 'active', flags: ['credits-inactive'], steps: [{ click: '.doctors-profile-trigger' }, { click: '[data-testid="doctors-profile-usage"]' }] },
+  { id: 't10-expired', screenId: 'T10', screen: 'Usage', label: 'Allocation expired', path: '/chat', session: 'active', flags: ['credits-expired'], steps: [{ click: '.doctors-profile-trigger' }, { click: '[data-testid="doctors-profile-usage"]' }] },
+  { id: 't10-unmetered', screenId: 'T10', screen: 'Usage', label: 'Unmetered', path: '/chat', session: 'active', flags: ['credits-unmetered'], steps: [{ click: '.doctors-profile-trigger' }, { click: '[data-testid="doctors-profile-usage"]' }] },
+  { id: 't10-gaps', screenId: 'T10', screen: 'Usage', label: 'Some usage not fully measured', path: '/chat', session: 'active', flags: ['credits-gaps'], steps: [{ click: '.doctors-profile-trigger' }, { click: '[data-testid="doctors-profile-usage"]' }] },
 ]
 
 const FILE_INPUT: string = '.doctors-composer-file-input'
@@ -215,8 +214,8 @@ const CHAT_MORE: DemoScenario[] = [
   { id: 'c6-scan', screenId: 'C6', screen: 'Composer', label: 'Refused: scanned PDF too long', path: '/chat/chat-2', session: 'active', flags: ['upload-scan-limit'], steps: [{ attach: FILE_INPUT, files: [{ name: 'Discharge_summary_scan.pdf', size: 18_400_000 }] }] },
   { id: 'c6-too-large', screenId: 'C6', screen: 'Composer', label: 'Refused: file too large', path: '/chat/chat-2', session: 'active', steps: [{ attach: FILE_INPUT, files: [{ name: 'Full_case_file.pdf', size: 63_000_000 }] }] },
   { id: 'c6-wrong-type', screenId: 'C6', screen: 'Composer', label: 'Refused: file type', path: '/chat/chat-2', session: 'active', steps: [{ attach: FILE_INPUT, files: [{ name: 'Lab_results.xlsx', size: 120_000 }] }] },
-  { id: 'c6-budget-near', screenId: 'C6', screen: 'Composer', label: 'Budget near limit', path: '/chat/chat-5', session: 'active', flags: ['usage-78'] },
-  { id: 'c6-budget-out', screenId: 'C6', screen: 'Composer', label: 'Budget used up', path: '/chat/chat-6', session: 'active', flags: ['usage-100'] },
+  { id: 'c6-budget-out', screenId: 'C6', screen: 'Composer', label: 'Budget used up', path: '/chat/chat-6', session: 'active', flags: ['credits-over'] },
+  { id: 'c6-budget-none', screenId: 'C6', screen: 'Composer', label: 'No budget available', path: '/chat/chat-6', session: 'active', flags: ['credits-none'] },
   { id: 'c6-in-progress', screenId: 'C6', screen: 'Composer', label: 'Answer in progress', path: '/chat/chat-2', session: 'active', flags: ['question-only', 'stream-thinking'], steps: ask(QUESTION_2) },
 
   // C11 Search
@@ -324,10 +323,8 @@ const NEEDS_CHECK: ReadonlyMap<string, string> = new Map<string, string>([
   ['c2-non-medical', 'The server returns its own reply for a non-medical question; this is how that reply looks.'],
   ['c15-failed', 'Shown when the summary settles with status failed.'],
   ['c15-off', 'The server switches the summary plugin on or off in the bootstrap answer.'],
-  ['c9-usage-near', 'Colour only, from the percentage the server sends (75 and above). Confirm the threshold.'],
-  ['c9-usage-out', 'Colour only, from the percentage the server sends (100). Confirm the threshold.'],
-  ['c6-budget-near', 'Front-end placeholder. The server does not act on this percentage. Decide whether to keep the notice.'],
-  ['c6-budget-out', 'Front-end placeholder. The server does not stop questions at 100 percent; it refuses a question only for credits (insufficient_credits, no_active_credit_allocation). Decide whether credits should drive this state.'],
+  ['c6-budget-out', 'Shown when credit accounting is enforced and the usage answer says the doctor has no credits left (available credits at or below zero, or is_over_limit). The server refuses the next question with insufficient_credits.'],
+  ['c6-budget-none', 'Shown when credit accounting is enforced and the allocation state is not_allocated, inactive_subscription or expired. The server refuses the next question with no_active_credit_allocation.'],
   ['c3-uploading', 'The failed row shows the message the server sends when an upload is refused.'],
   ['c6-failed', 'Shows the message the server sends when an upload is refused.'],
   ['c6-scan', 'Shown for upload refusal code scanned_pdf_too_large. The screen shows the message the server sends.'],

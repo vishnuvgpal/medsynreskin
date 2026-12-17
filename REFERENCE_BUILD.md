@@ -27,7 +27,7 @@ Use pnpm (11.9.0). npm install fails on this project.
 | Tests | `pnpm test` (67 files, 726 tests) |
 | Type check and production build | `pnpm build` |
 
-`/mda/states` lists 129 states with a link to each. Add `&theme=dark` to any link for dark mode.
+`/mda/states` lists 126 states with a link to each. Add `&theme=dark` to any link for dark mode.
 
 ## How sample data works
 
@@ -41,9 +41,9 @@ The states page marks every state as one of three kinds. The lists live at the b
 
 | Kind | Count | Meaning |
 |---|---|---|
-| Reads today's API | 39 | The screen shows an answer the server already gives |
+| Reads today's API | 38 | The screen shows an answer the server already gives |
 | Front end only | 61 | Nothing is needed from the server |
-| Check with the server | 29 | The state depends on a particular code or message. Hover the state for what to confirm |
+| Check with the server | 27 | The state depends on a particular code or message. Hover the state for what to confirm |
 
 The "check" states, grouped. The codes below were read from the server code on 17 Dec 2026. `SLO_BUILD_GUIDE.md` has the full state-by-state list.
 
@@ -51,7 +51,7 @@ The "check" states, grouped. The codes below were read from the server code on 1
 - **Access code codes:** `access_code_not_found`, `expired_access_code`, `access_code_fully_redeemed`, `inactive_access_code`, `duplicate_email_redemption`.
 - **Answer stream:** the friendly status words are matched to the status messages the stream sends (`lib/doctorsStatusWords.ts`); the failed answer with Retry; the non-medical reply.
 - **Uploads:** the refusal message shown in the question box, including `scanned_pdf_too_large`.
-- **Usage:** the bar turns amber at 75 percent and red at 100. The question box shows a notice at 75 and switches off at 100. These are front-end placeholders. The server does not act on the percentage; it refuses a question only for credits (`insufficient_credits`, `no_active_credit_allocation`). A decision is needed.
+- **Budget used up:** the question box is switched off when credit accounting is enforced and the usage answer says the doctor has no credits to spend. The server refuses the next question with `insufficient_credits` or `no_active_credit_allocation`.
 - **Summary:** the failed summary, and the plugin being switched off.
 - **Errors:** conversation not found (`conversation_not_found`, 404), conversation failed to load, server unavailable, session ended (401 after a failed refresh), no access grant.
 
@@ -73,7 +73,7 @@ The "check" states, grouped. The codes below were read from the server code on 1
 - The Welcome page is gone. A doctor who has just finished setting up lands on the empty chat and sees one toast, once: "You're all set, Dr. Priya Sharma". `/welcome` redirects to the chat.
 
 **Menu (sidebar)**
-- Light menu: logo, "Search chats", "New chat", then the chat history, usage and the profile.
+- Light menu: logo, "Search chats", "New chat", then the chat history and the profile. Usage is no longer in the menu.
 - Search, "New chat" and the history scroll together as one panel.
 - The menu folds to a strip of icons on wide screens (`isSidebarCollapsed` in the UI store, remembered on the browser). The chat widens when it is folded.
 - Loading and empty history states. Rename and delete from the row menu, with a confirm before delete.
@@ -104,9 +104,11 @@ The "check" states, grouped. The codes below were read from the server code on 1
 - Toasts show under the top bar on a phone, so they never cover the question box.
 - A long placeholder in the question box is cut to one line.
 
-**Usage card (production's fields, restyled)**
-- Production's script is kept as it is: team, available credits, credits used, the unmetered note, the three "no credits" notices, over limit, and the measurement gaps.
-- The card has the new look. One addition: the bar changes colour at 75 and 100 percent.
+**Usage (moved out of the menu, into a dialog)**
+- The account menu has a new item, Usage, between Account settings and Log out. It opens `DoctorsUsageDialog`: a small dialog on wide screens, a sheet from the bottom on a phone.
+- The dialog shows production's usage card with its script unchanged: team, available credits, credits used, the unmetered note, the three "no credits" notices, over limit, and the measurement gaps.
+- The card has one new prop, `showDailyUsage`. The dialog passes `false`, so the "Today's usage" bar and its "Resets at" line are not shown. The percentage is only a count of today's questions out of 100, and the reset line would be read as a statement about the doctor's plan.
+- The question box no longer has a percentage warning or a percentage lock. It is switched off, with "Your budget is used up" and a View usage link, only when the usage answer says the doctor has no credits to spend. It makes no statement about when credits return, because plans are weekly, monthly or yearly and the usage answer does not carry the period end.
 
 **Settings and shell**
 - One profile form: view first, then edit. Save is enabled only when something changed.
@@ -128,7 +130,7 @@ The "check" states, grouped. The codes below were read from the server code on 1
 
 ## To confirm before building
 
-1. **Usage at the limit.** See "Usage" above.
+1. **A question refused while the box was open.** The box follows the usage answer. If credits run out between two refreshes, the server still refuses with 402 or 403 and the doctor sees the ordinary failure. Decide whether that refusal needs its own message.
 2. **Disclaimer page.** `/disclaimer` carries draft wording from the design. It needs the approved text.
 3. **Signed-out dialog.** The server ends a session when its refresh token runs out, not after a period without activity. The dialog says "Your session has ended".
 4. **Speed modes.** All five of production's modes are kept.
