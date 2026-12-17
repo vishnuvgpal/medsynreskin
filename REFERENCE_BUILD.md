@@ -14,7 +14,7 @@ Three rules were followed.
 
 The first commit (`300d9b1`) is production, untouched. Everything after it is the reskin and the new states.
 
-`git diff 300d9b1 HEAD` shows every change. Outside `src/demo` and the tests it is 60 files changed, 24 added, 2 removed.
+`git diff 300d9b1 HEAD` shows every change. Outside `src/demo` and the tests it is 60 files changed, 21 added, 4 removed.
 
 ## Run it
 
@@ -123,9 +123,8 @@ The "check" states, grouped. The codes below were read from the server code on 1
 ## Production code left as it is
 
 - **Patients.** Production's four placeholder patient views and their routes are untouched and stay behind `patientManagement`, which is off. The menu keeps production's "View patients" row for when the flag is on.
-- **Plan and Payment** (`DoctorPlanView`, `DoctorPaymentView`): untouched. They only exist when `directSubscription` is on, which it is not. They still use the old colours and are not in the designs, so they need designing before that switch is turned on. Payment now goes to the new chat instead of Welcome.
 - **Not used anywhere, untouched:** `DoctorEntryView`, `DoctorsSourceDrawer`, `DoctorsStarterCardGrid`, `api/medaskDoctorsClient.ts`.
-- **Removed:** `DoctorWelcomeView` and its feature list, and the unused `public/vite.svg`.
+- **Removed:** `DoctorWelcomeView` and its feature list; the Plan and Payment pages (`DoctorPlanView`, `DoctorPaymentView`), their routes, the `directSubscription` switch and the plan card data; and the unused `public/vite.svg`.
 
 ## To confirm before building
 

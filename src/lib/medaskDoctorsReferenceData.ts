@@ -1,5 +1,4 @@
 import type {
-  DoctorPlanCard,
   DoctorsCitation,
   DoctorsConversationDetail,
   DoctorsConversationSummary,
@@ -65,25 +64,6 @@ export const DOCTOR_YEARS_LABELS: Record<string, string> = {
   '5-10': '5–10 years',
   '10+': '10+ years',
 }
-
-export const DOCTOR_PLAN_CARDS: DoctorPlanCard[] = [
-  {
-    id: 'monthly',
-    title: 'Monthly',
-    price_label: '$25 / month',
-    description: 'Flexible month-to-month access with 10 questions a day after the free trial.',
-    badge: null,
-    is_recommended: false,
-  },
-  {
-    id: 'annual',
-    title: 'Annual',
-    price_label: '$250 / year',
-    description: 'Best value for clinicians who expect to use MedAsk every week.',
-    badge: 'Recommended',
-    is_recommended: true,
-  },
-]
 
 function flattenCitations(
   tier: 1 | 2 | 3,

@@ -32,6 +32,7 @@ Be explicit about these in the specs, so Slo does not restyle something that is 
 | What | In production today | In the reskin |
 |---|---|---|
 | Welcome page (`/welcome`, `DoctorWelcomeView`) | Shown once after a new doctor finishes the profile and access code | Removed. The doctor lands on the empty chat and sees one toast, once: "You're all set, <name>". `/welcome` redirects to the chat |
+| Plan page and Payment page (`/plan`, `/payment`, `DoctorPlanView`, `DoctorPaymentView`) | In the code behind the `directSubscription` switch, which is off. No doctor can reach them. The payment form is a stand-in | Removed, with their routes, the switch and the plan card data. There is no plan or payment step today |
 | Sample-question cards on the empty chat | Shown under the heading | Removed. The empty chat is the mark and "Ask a clinical question" |
 | "Stored at" line in the files panel | Shown at the foot of the panel | Removed |
 | Beta badge beside the logo | Shown | Removed |
@@ -53,7 +54,6 @@ Be explicit about these in the specs, so Slo does not restyle something that is 
 
 | What | Why |
 |---|---|
-| Plan page and Payment page (`DoctorPlanView`, `DoctorPaymentView`) | They only appear when the `directSubscription` switch is on. It is off in production and they are not in the designs. Do not restyle them and do not delete them. One line changed: after payment the doctor goes to the chat, because Welcome is gone |
 | `DoctorEntryView`, `DoctorsSourceDrawer`, `DoctorsStarterCardGrid`, `api/medaskDoctorsClient.ts` | Nothing uses them. Untouched |
 
 ## 4. How to use the reference build with Slo
@@ -164,9 +164,10 @@ when something goes wrong.
 - Toasts can carry a title, a close button, an error look and one button.
 - An unknown address shows the 404 page. Today it redirects to the start
   page.
+- The Plan and Payment pages, their routes and their switch are removed.
 
 ## Out of scope
-The Plan and Payment pages. They stay in the code as they are.
+Nothing beyond the rules above.
 
 ## Done when
 - States C9, C11, T8, S3, S4, S5, S7 and S8 on the states page match the
@@ -342,7 +343,7 @@ privacy, disclaimer), in the new design.
   "Back to MedSyn".
 
 ## Out of scope
-The Plan and Payment pages. They stay in the code as they are.
+Nothing beyond the rules above.
 
 ## Done when
 - States T2, T5 and T9 match the reference build in light and dark.

@@ -3,7 +3,6 @@
 interface ImportMetaEnv {
   readonly VITE_MEDASK_DOCTORS_ENABLED?: string
   readonly VITE_MEDASK_API_BASE_URL?: string
-  readonly VITE_MEDASK_DOCTORS_ENABLE_DIRECT_SUBSCRIPTION?: string
   readonly VITE_MEDASK_DOCTORS_ENABLE_TAKEAWAY?: string
   readonly VITE_MEDASK_DOCTORS_ENABLE_PATIENTS?: string
   readonly VITE_MEDASK_DOCTORS_ENABLE_SETTINGS?: string

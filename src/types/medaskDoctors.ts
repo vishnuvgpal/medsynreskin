@@ -6,7 +6,6 @@ export interface MedaskDoctorsFlags {
   chatCitations: boolean
   chatSearch: boolean
   chatFeedback: boolean
-  directSubscription: boolean
   takeawayPanel: boolean
   patientManagement: boolean
   settings: boolean
@@ -279,15 +278,6 @@ export interface DoctorSearchState {
   query: string
   focused_index: number
   results: DoctorsSearchResult[]
-}
-
-export interface DoctorPlanCard {
-  id: string
-  title: string
-  price_label: string
-  description: string
-  badge: string | null
-  is_recommended: boolean
 }
 
 // ─── Backend API response shapes ────────────────────────────────────────────
