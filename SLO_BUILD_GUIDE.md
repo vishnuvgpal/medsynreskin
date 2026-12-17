@@ -49,7 +49,8 @@ Be explicit about these in the specs, so Slo does not restyle something that is 
 | Files panel | Opens by itself on a conversation | Starts closed |
 | Profile in Settings | Always editable | Shown first, edited on request |
 | Answer status line | The server's own text | Fixed, friendly words matched to the server's text |
-| References in an answer | Plain text under a heading, like the rest of the answer | Its own pale blue block, smaller text |
+| References in an answer | Plain text under a heading, like the rest of the answer | Its own grey block, smaller text |
+| Accent colour | Teal tint and teal accents (Key Points, pills, selected states) | Brand blue. The teal stays in the logo and on the guideline badge |
 | Chat bar on a phone | Title and buttons | Buttons only; the phone top bar has the title |
 
 **Left in the code, not shown, not restyled**
@@ -101,6 +102,10 @@ also gets a dark mode.
 
 ## Rules
 - Token names match the Figma library. Do not rename them.
+- The accent tokens (--bg-accent, --bg-accent-subtle, --text-accent,
+  --border-accent and the rest) point at the blue ramp, not the teal
+  ramp. Nothing in the app uses a teal fill except the logo and the
+  guideline source badge.
 - The old --medask-* colour names stay, pointed at the new tokens, so
   screens not yet restyled keep working.
 - Dark mode is set on the html element. It follows the device by default
@@ -205,11 +210,12 @@ files panel and the top bar, in the new design.
   section. The answer arrives structured from the server as it does
   today; do not change how it is parsed.
 - Citation tags stay exactly as production shows them.
-- The References section of an answer sits in its own pale blue block,
-  with smaller text and no accent bar, so it reads as separate from Key
-  Points and quieter than it. It is always open. The front end finds the
-  section by its "References" heading; an answer without that heading is
-  shown as it is. Copy and PDF are unchanged.
+- The References section of an answer sits in its own grey block with a
+  thin border, smaller text and no accent bar, so it reads as separate
+  from Key Points and quieter than it. It is always open. The front end
+  finds the section by its "References" heading; an answer without that
+  heading is shown as it is. Copy and PDF are unchanged.
+- Key Points keeps its tinted block and side bar, now in the brand blue.
 - While an answer is prepared, the status line uses fixed, friendly words
   matched to the status messages the server sends.
 - A failed answer shows Retry.

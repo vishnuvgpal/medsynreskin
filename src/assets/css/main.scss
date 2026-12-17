@@ -329,20 +329,23 @@ table {
     }
   }
 
-  // References: a quieter block than Key Points. Pale blue, no accent bar,
-  // smaller text. The group labels ("Textbooks & Guidelines") are captions.
+  // References: a quieter block than Key Points. Neutral grey with a thin
+  // border, no accent bar, smaller text. Key Points carries the brand blue,
+  // so this block stays grey to read as separate. The group labels
+  // ("Textbooks & Guidelines") are captions.
   .medask-prose-references {
     margin: 20px 0 4px;
     padding: 14px 16px;
+    border: 1px solid var(--border-secondary);
     border-radius: var(--radius-xl);
-    background: var(--bg-info);
+    background: var(--bg-secondary);
     @include m.text-sm;
 
     h1,
     h2,
     h3 {
       margin: 0 0 8px;
-      color: var(--text-brand-secondary);
+      color: var(--text-primary);
       font-size: var(--text-md-size);
       line-height: 24px;
     }

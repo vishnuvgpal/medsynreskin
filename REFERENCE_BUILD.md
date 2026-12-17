@@ -63,6 +63,7 @@ The "check" states, grouped. The codes below were read from the server code on 1
 - `_doctors-entry.scss`, `_doctors-dialog.scss`: shared pieces for sign-in forms and the Google dialogs.
 - Dark mode: `<html data-theme>`, `lib/medaskDoctorsAppearance.ts`, and a small script in `index.html` so the page does not flash. Chosen in Settings. Floating surfaces (menus, dialogs, search, panels on a phone, toasts) use `m.raised-surface`; the sidebar and grey pages use `m.on-grey-surface`.
 - New shared components: `DoctorsAlert`, `DoctorsFieldError`, `DoctorsSpinner`, `DoctorsLogo`, `DoctorsFullPageMessage`, `DoctorsConnectionBanner`, `DoctorsSessionExpiredDialog`.
+- Accent colour: the accent tokens point at the brand blue ramp, not teal (changed 17 Dec 2026 on client feedback). Teal remains in the logo and on the guideline source badge. The Figma library still has the teal values and needs the same change.
 - Font: Inter, served from `public/fonts`. Favicon: the MedSyn mark.
 
 **Sign-in and onboarding**
@@ -81,7 +82,7 @@ The "check" states, grouped. The codes below were read from the server code on 1
 **Chat**
 - The empty chat is the MedSyn mark and "Ask a clinical question". No sample-question cards.
 - Each answer sits in a bordered block, with the coloured Key Points section.
-- References sit in their own pale blue block (`.medask-prose-references`). `composables/useMarkdown.ts` wraps the section that starts at the "References" heading; the styles are in `main.scss`.
+- References sit in their own grey block (`.medask-prose-references`). `composables/useMarkdown.ts` wraps the section that starts at the "References" heading; the styles are in `main.scss`.
 - Friendly status words while an answer is prepared.
 - Retry on a failed answer. "Jump to latest" when scrolled up.
 - Refused and failed files show inside the question box, not as a toast.
