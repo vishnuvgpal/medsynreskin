@@ -265,15 +265,19 @@ async function onCopy(): Promise<void> {
 </template>
 
 <style scoped lang="scss">
+@use '@/assets/css/doctors-mixins' as m;
+
+/* Sits beside the chat like the conversation files panel, and slides over the
+   chat on narrow screens. */
 .doctors-summary-panel {
   display: none;
   flex-direction: column;
-  width: var(--docs-panel-width, 22rem);
   flex-shrink: 0;
-  min-height: 0;
+  width: var(--docs-panel-width, 22rem);
   min-width: 0;
-  border-left: 1px solid var(--medask-ink-200);
-  background-color: var(--medask-ink-50);
+  min-height: 0;
+  border-left: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
 
   &.is-open {
     display: flex;
@@ -282,187 +286,187 @@ async function onCopy(): Promise<void> {
 
 .doctors-summary-header {
   flex-shrink: 0;
-  padding: 0.875rem 1rem;
-  border-bottom: 1px solid var(--medask-ink-200);
-  background-color: #fff;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
 }
 
 .doctors-summary-header-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 12px;
 }
 
 .doctors-summary-title {
-  font-size: 0.875rem;
+  color: var(--text-primary);
   font-weight: 600;
-  color: var(--medask-ink-900);
+  @include m.text-md;
 }
 
 .doctors-summary-subtitle {
-  margin-top: 0.125rem;
-  font-size: 0.75rem;
-  color: var(--medask-ink-500);
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  @include m.text-xs;
 }
 
 .doctors-summary-close {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background-color: transparent;
-  color: var(--medask-ink-500);
-  cursor: pointer;
-
-  &:hover {
-    background-color: var(--medask-ink-100);
-  }
+  @include m.button-icon(32px);
 }
 
 .doctors-summary-body {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  padding: 0 20px;
   overflow-x: hidden;
-  padding: 0 1rem;
+  overflow-y: auto;
+  @include m.thin-scrollbar;
 }
 
 .doctors-summary-state {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.375rem;
-  padding: 1.5rem 0;
-  color: var(--medask-ink-500);
+  gap: 6px;
+  padding: 24px 0;
+  color: var(--text-tertiary);
 }
 
 .doctors-summary-state-title {
   margin: 0;
-  font-size: 0.8125rem;
+  color: var(--text-primary);
   font-weight: 600;
-  color: var(--medask-ink-900);
+  @include m.text-sm;
 }
 
 .doctors-summary-state-detail {
   margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.55;
-  color: var(--medask-ink-600);
+  color: var(--text-tertiary);
+  @include m.text-sm;
 }
 
-/* Same error palette as the entry views (DoctorLoginView .doctors-entry-error). */
+.doctors-summary-error {
+  color: var(--text-error-primary);
+}
+
 .doctors-summary-error .doctors-summary-state-detail {
-  color: #c13f3f;
+  color: var(--text-error-primary);
 }
 
 .doctors-summary-error-banner {
-  margin: 0 0 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid #f3c4c4;
-  border-radius: 0.75rem;
-  background-color: #fff1f1;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: #c13f3f;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--text-error-primary) 30%, transparent);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-error-primary);
+  color: var(--text-error-primary);
+  @include m.text-sm;
 }
 
 .doctors-summary-primary {
-  margin-top: 0.5rem;
-  padding: 0.4375rem 0.75rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background-color: var(--medask-ink-900);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #fff;
-  cursor: pointer;
-
-  &:active {
-    transform: translateY(1px);
-  }
+  margin-top: 10px;
+  @include m.button-primary;
 }
 
 .doctors-summary-skeleton {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 10px;
   width: 100%;
-  margin-top: 0.75rem;
+  margin-top: 14px;
 }
 
 .doctors-summary-skeleton-line {
-  height: 0.625rem;
-  border-radius: 0.1875rem;
-  background-color: var(--medask-ink-200);
+  height: 10px;
+  @include m.skeleton;
 
   &:nth-child(3n) {
     width: 72%;
   }
 }
 
-.doctors-summary-disclosure {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin: 0.875rem 0 1rem;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--medask-ink-200);
-  border-radius: 0.375rem;
-  background-color: #fff;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--medask-ink-700);
-
-  :deep(svg) {
-    flex-shrink: 0;
-    margin-top: 0.0625rem;
-  }
+.doctors-summary-also-discussed {
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border-secondary);
+  color: var(--text-tertiary);
+  font-style: italic;
+  @include m.text-sm;
 }
 
 .doctors-summary-review {
-  margin: 0.875rem 0 0;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--medask-ink-200);
-  border-radius: 0.375rem;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--medask-ink-800);
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+  @include m.text-sm;
 
   ul {
-    margin: 0.25rem 0 0;
-    padding-left: 1rem;
+    margin: 4px 0 0;
+    padding-left: 18px;
   }
 }
 
 .doctors-summary-review-heading {
   margin: 0;
-  font-size: 0.75rem;
+  color: var(--text-primary);
   font-weight: 600;
-  color: var(--medask-ink-800);
+  @include m.text-sm;
 }
 
 .doctors-summary-review-topic {
-  margin-top: 0.5rem;
+  margin-top: 10px;
 }
 
 .doctors-summary-review-topic-name {
+  color: var(--text-primary);
   font-weight: 600;
-  color: var(--medask-ink-700);
 }
 
-.doctors-summary-also-discussed {
-  margin: 0.875rem 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--medask-ink-200);
-  font-size: 0.75rem;
-  font-style: italic;
-  line-height: 1.55;
-  color: var(--medask-ink-600);
+.doctors-summary-disclosure {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-md);
+  color: var(--text-tertiary);
+  @include m.text-xs;
+
+  :deep(svg) {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
 }
 
+@media (max-width: 980px) {
+  .doctors-summary-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    display: flex;
+    width: min(var(--docs-panel-width, 22rem), 100vw);
+    box-shadow: var(--shadow-xl);
+    @include m.raised-surface;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &.is-open {
+      transform: translateX(0);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .doctors-summary-panel {
+    width: 100vw;
+    border-left: 0;
+  }
+}
 </style>

@@ -16,7 +16,10 @@ const props = withDefaults(defineProps<Props>(), { viewportBounded: false })
 
 const route = useRoute()
 const uiStore = useMedaskDoctorsUiStore()
-const { isMobileSidebarOpen } = storeToRefs(uiStore)
+const { isMobileSidebarOpen, isSidebarCollapsed } = storeToRefs(uiStore)
+
+/** Width of the folded menu: a strip of icons. Phones never fold it; they open it over the page. */
+const COLLAPSED_SIDEBAR_WIDTH: number = 60
 const { sidebarWidth, isResizing, startResize } = useResizableSidebar()
 
 const activeConversationId = computed<string | undefined>(() => {
@@ -26,7 +29,8 @@ const activeConversationId = computed<string | undefined>(() => {
 const shellStyle = computed<Record<string, string>>(
   (): Record<string, string> => {
     const mainTrack: string = props.viewportBounded ? 'minmax(0, 1fr)' : '1fr'
-    return { gridTemplateColumns: `${sidebarWidth.value}px ${mainTrack}` }
+    const width: number = isSidebarCollapsed.value ? COLLAPSED_SIDEBAR_WIDTH : sidebarWidth.value
+    return { gridTemplateColumns: `${width}px ${mainTrack}` }
   },
 )
 </script>
@@ -37,6 +41,7 @@ const shellStyle = computed<Record<string, string>>(
     :class="{
       'is-resizing': isResizing,
       'doctors-sidebar-shell--viewport-bounded': props.viewportBounded,
+      'is-sidebar-collapsed': isSidebarCollapsed,
     }"
     :style="shellStyle"
   >
@@ -50,6 +55,7 @@ const shellStyle = computed<Record<string, string>>(
       :class="{ 'doctors-sidebar--viewport-bounded': props.viewportBounded }"
     />
     <div
+      v-if="!isSidebarCollapsed"
       class="doctors-sidebar-shell-resizer"
       :style="{ left: `${sidebarWidth}px` }"
       role="separator"
@@ -68,8 +74,8 @@ const shellStyle = computed<Record<string, string>>(
   position: relative;
   display: grid;
   min-height: 100vh;
-  grid-template-columns: 17.5rem 1fr;
-  background-color: #fff;
+  grid-template-columns: var(--doctors-sidebar-width) 1fr;
+  background-color: var(--bg-primary);
 
   &.is-resizing {
     cursor: col-resize;
@@ -79,7 +85,7 @@ const shellStyle = computed<Record<string, string>>(
 
 .doctors-sidebar-shell-main {
   min-width: 0;
-  background-color: #fff;
+  background-color: var(--bg-primary);
 }
 
 .doctors-sidebar-shell--viewport-bounded {
@@ -114,7 +120,7 @@ const shellStyle = computed<Record<string, string>>(
     bottom: 0;
     left: 50%;
     width: 1px;
-    background-color: var(--medask-ink-200);
+    background-color: var(--border-secondary);
     transform: translateX(-50%);
     transition:
       background-color 0.15s ease,
@@ -124,7 +130,7 @@ const shellStyle = computed<Record<string, string>>(
   &:hover::after,
   .is-resizing &::after {
     width: 3px;
-    background-color: var(--medask-teal-500, #2ba8a0);
+    background-color: var(--bg-accent);
   }
 }
 
@@ -146,7 +152,7 @@ const shellStyle = computed<Record<string, string>>(
     position: fixed;
     inset: 0;
     z-index: 1050;
-    background-color: rgba(13, 22, 38, 0.55);
+    background-color: var(--bg-overlay);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;

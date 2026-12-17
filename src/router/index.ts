@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
 import { MEDASK_DOCTORS_FLAGS } from '@/lib/medaskDoctorsFlags'
-import { PRIVACY_POLICY_PATH, TERMS_AND_CONDITIONS_PATH } from '@/lib/medaskDoctorsLegal'
+import { CLINICAL_DISCLAIMER_PATH, PRIVACY_POLICY_PATH, TERMS_AND_CONDITIONS_PATH } from '@/lib/medaskDoctorsLegal'
 
 function doctorsRouteMeta(meta: Record<string, boolean>): Record<string, boolean> {
   return {
@@ -52,6 +52,11 @@ export function createDoctorsRoutes(): RouteRecordRaw[] {
       component: () => import('@/views/medask-doctors/DoctorPrivacyView.vue'),
     },
     {
+      path: CLINICAL_DISCLAIMER_PATH.slice(1),
+      name: 'doctors-clinical-disclaimer',
+      component: () => import('@/views/medask-doctors/DoctorDisclaimerView.vue'),
+    },
+    {
       path: 'profile',
       name: 'doctors-profile',
       component: () => import('@/views/medask-doctors/DoctorProfileView.vue'),
@@ -64,10 +69,10 @@ export function createDoctorsRoutes(): RouteRecordRaw[] {
       meta: doctorsRouteMeta({ requiresDoctorSession: true, requiresCompletedProfile: true }),
     },
     {
+      // The production welcome page is gone: a new doctor goes straight to the
+      // first chat, which says once that they are all set. Old links still land.
       path: 'welcome',
-      name: 'doctors-welcome',
-      component: () => import('@/views/medask-doctors/DoctorWelcomeView.vue'),
-      meta: doctorsRouteMeta({ requiresDoctorSession: true, requiresCompletedProfile: true, requiresAccessGrant: true }),
+      redirect: { name: 'doctors-chat-empty' },
     },
     {
       path: 'chat',
@@ -141,7 +146,12 @@ export function createDoctorsRoutes(): RouteRecordRaw[] {
     })
   }
 
-  childRoutes.push({ path: ':catchAll(.*)*', redirect: '/' })
+  // An address that matches nothing shows the "page does not exist" message.
+  childRoutes.push({
+    path: ':catchAll(.*)*',
+    name: 'doctors-not-found',
+    component: () => import('@/views/medask-doctors/DoctorNotFoundView.vue'),
+  })
 
   return [
     {
@@ -156,5 +166,43 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: createDoctorsRoutes(),
 })
+
+/**
+ * Each screen's code is fetched the first time it is opened. Once the first
+ * screen is up and the browser is idle, fetch the signed-in screens ahead of
+ * time, so the first click on each one does not wait on the network.
+ */
+function warmSignedInScreens(): void {
+  const screens: (() => Promise<unknown>)[] = [
+    () => import('@/views/medask-doctors/DoctorChatEmptyView.vue'),
+    () => import('@/views/medask-doctors/DoctorChatActiveView.vue'),
+    () => import('@/views/medask-doctors/DoctorSettingsView.vue'),
+  ]
+  const run = (): void => {
+    screens.forEach((load: () => Promise<unknown>): void => {
+      void load().catch((): void => undefined)
+    })
+  }
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(run, { timeout: 4000 })
+  } else {
+    window.setTimeout(run, 1500)
+  }
+}
+
+if (typeof window !== 'undefined') {
+  void router.isReady().then((): void => {
+    if (router.currentRoute.value.meta.requiresAccessGrant) warmSignedInScreens()
+    else {
+      // Signed out: wait until the doctor is inside the app.
+      const stop = router.afterEach((to): void => {
+        if (to.meta.requiresAccessGrant) {
+          stop()
+          warmSignedInScreens()
+        }
+      })
+    }
+  })
+}
 
 export default router

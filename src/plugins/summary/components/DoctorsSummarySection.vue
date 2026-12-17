@@ -26,9 +26,11 @@ const props = defineProps<{
 </template>
 
 <style scoped lang="scss">
+@use '@/assets/css/doctors-mixins' as m;
+
 .doctors-summary-section {
-  padding: 0.875rem 0;
-  border-bottom: 1px solid var(--medask-ink-200);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-secondary);
 
   &:last-child {
     border-bottom: 0;
@@ -36,46 +38,42 @@ const props = defineProps<{
 }
 
 .doctors-summary-section-title {
-  margin: 0 0 0.375rem;
-  font-size: 0.875rem;
+  margin: 0 0 6px;
+  color: var(--text-primary);
   font-weight: 600;
-  line-height: 1.35;
-  color: var(--medask-ink-900);
+  @include m.text-sm;
 }
 
 .doctors-summary-section-body {
   margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  color: var(--medask-ink-700);
+  color: var(--text-secondary);
   white-space: pre-wrap;
+  @include m.text-sm;
 }
 
 .doctors-summary-safety {
-  margin-top: 0.625rem;
-  padding: 0.5rem 0.625rem;
-  border-left: 2px solid var(--medask-amber-500, #b45309);
-  background-color: var(--medask-amber-50, #fffbeb);
-  border-radius: 0 0.25rem 0.25rem 0;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--fg-warning-primary);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background-color: var(--bg-warning-primary);
 }
 
 .doctors-summary-safety-heading {
   display: flex;
   align-items: center;
-  gap: 0.3125rem;
-  font-size: 0.6875rem;
+  gap: 6px;
+  color: var(--text-warning-primary);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--medask-amber-700, #92400e);
+  @include m.text-xs;
 }
 
 .doctors-summary-safety-list {
-  margin: 0.25rem 0 0;
-  padding-left: 1rem;
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: var(--medask-ink-800);
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--text-primary);
+  @include m.text-sm;
 }
-
 </style>

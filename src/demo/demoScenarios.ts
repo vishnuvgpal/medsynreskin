@@ -1,0 +1,349 @@
+// Every state on the register, with how to reach it. IDs match the state register.
+import type { DemoScenario, DemoScenarioGroup, DemoStep } from '@/demo/demoTypes'
+
+const EMAIL: string = 'priya.sharma@apollohospitals.com'
+const LOGIN: string = 'POST /auth/email-password/login'
+const REGISTER: string = 'POST /auth/email-password/register'
+const FORGOT: string = 'POST /auth/forgot-password-requests'
+const VERIFY: string = 'POST /auth/forgot-password-verifications'
+const RESET: string = 'POST /auth/password-resets'
+const REDEEM: string = 'POST /access/redeem'
+const PROFILE: string = 'PUT /profile'
+const GOOGLE: string = 'POST /auth/google'
+const GOOGLE_PASSWORD: string = 'POST /auth/google-passwords'
+const GOOGLE_EMAIL: string = 'priya.sharma@gmail.com'
+const NEEDS_PASSWORD = { [GOOGLE]: { outcome: 'password_required', email: GOOGLE_EMAIL } }
+const NEEDS_LINK = { [GOOGLE]: { outcome: 'link_confirmation_required', email: EMAIL } }
+const GOOGLE_CLICK: DemoStep = { click: '.demo-google-button' }
+
+function signIn(email: string, password: string): DemoStep[] {
+  return [
+    { fill: '#doctor-login-email', value: email },
+    { fill: '#doctor-login-password', value: password },
+    { submit: '.doctors-entry-form' },
+  ]
+}
+
+function createAccount(email: string, password: string): DemoStep[] {
+  return [
+    { fill: '#doctor-register-email', value: email },
+    { fill: '#doctor-register-password', value: password },
+    { submit: '.doctors-entry-form' },
+  ]
+}
+
+function resetPassword(password: string, confirmation: string): DemoStep[] {
+  return [
+    { fill: '#doctor-reset-password', value: password },
+    { fill: '#doctor-reset-password-confirmation', value: confirmation },
+    { submit: '.doctors-reset-form' },
+  ]
+}
+
+function redeem(code: string, submit: boolean = true): DemoStep[] {
+  const steps: DemoStep[] = [{ fill: '#doctor-coupon-code', value: code }]
+  if (submit) steps.push({ submit: '.doctors-coupon-panel' })
+  return steps
+}
+
+const PROFILE_FILLED: DemoStep[] = [
+  { fill: '#doctor-profile-name', value: 'Dr. Priya Sharma' },
+  { fill: '#doctor-profile-specialty', value: 'Cardiology' },
+  { fill: '#doctor-profile-phone', value: '+91 98765 43210' },
+  { fill: '#doctor-profile-setting', value: 'Private hospital' },
+]
+
+const SIGN_IN_AND_ONBOARDING: DemoScenario[] = [
+  // A1 Sign in
+  { id: 'a1-default', screenId: 'A1', screen: 'Sign in', label: 'Default', path: '/login', session: 'out' },
+  { id: 'a1-email-error', screenId: 'A1', screen: 'Sign in', label: 'Email format error', path: '/login', session: 'out', steps: signIn('priya.sharma@apollo', '') },
+  { id: 'a1-wrong', screenId: 'A1', screen: 'Sign in', label: 'Wrong email or password', path: '/login', session: 'out', steps: signIn(EMAIL, 'wrong') },
+  { id: 'a1-signing-in', screenId: 'A1', screen: 'Sign in', label: 'Signing in', path: '/login', session: 'out', answers: { [LOGIN]: 'slow' }, steps: signIn(EMAIL, 'clinic-rounds') },
+  { id: 'a1-offline', screenId: 'A1', screen: 'Sign in', label: 'Offline', path: '/login', session: 'out', answers: { [LOGIN]: 'offline' }, steps: signIn(EMAIL, 'clinic-rounds') },
+  { id: 'a1-google-only', screenId: 'A1', screen: 'Sign in', label: 'Account uses Google sign-in', path: '/login', session: 'out', answers: { [LOGIN]: { status: 400, code: 'google_account', message: 'This account uses Google sign-in. Please sign in with Google.' } }, steps: signIn(EMAIL, 'clinic-rounds') },
+
+  { id: 'a1-google', screenId: 'A1', screen: 'Sign in', label: 'Google sign-in in progress', path: '/login', session: 'out', answers: { [GOOGLE]: 'slow' }, steps: [GOOGLE_CLICK], note: "Google draws its own button, so the spinner sits on our Sign in button while Google finishes." },
+
+  // A10 Link Google to an existing account
+  { id: 'a10-confirm', screenId: 'A10', screen: 'Link Google to an existing account', label: 'Confirm', path: '/login', session: 'out', payloads: NEEDS_LINK, steps: [GOOGLE_CLICK] },
+  { id: 'a10-password', screenId: 'A10', screen: 'Link Google to an existing account', label: 'Enter current password', path: '/login', session: 'out', payloads: NEEDS_LINK, steps: [GOOGLE_CLICK, { click: '.google-dialog .is-primary' }] },
+  { id: 'a10-error', screenId: 'A10', screen: 'Link Google to an existing account', label: 'Wrong password', path: '/login', session: 'out', payloads: NEEDS_LINK, steps: [GOOGLE_CLICK, { click: '.google-dialog .is-primary' }, { fill: '#google-current-password', value: 'wrong' }, { submit: '.google-dialog form' }] },
+
+  // A2 Forgot password
+  { id: 'a2-default', screenId: 'A2', screen: 'Forgot password', label: 'Enter email', path: '/forgot-password', session: 'out' },
+  { id: 'a2-email-error', screenId: 'A2', screen: 'Forgot password', label: 'Email format error', path: '/forgot-password', session: 'out', steps: [{ fill: '#doctor-forgot-email', value: 'priya.sharma@apollo' }, { submit: '.doctors-forgot-form' }] },
+  { id: 'a2-sending', screenId: 'A2', screen: 'Forgot password', label: 'Sending', path: '/forgot-password', session: 'out', answers: { [FORGOT]: 'slow' }, steps: [{ fill: '#doctor-forgot-email', value: EMAIL }, { submit: '.doctors-forgot-form' }] },
+  { id: 'a2-sent', screenId: 'A2', screen: 'Forgot password', label: 'Link sent', path: '/forgot-password', session: 'out', steps: [{ fill: '#doctor-forgot-email', value: EMAIL }, { submit: '.doctors-forgot-form' }] },
+  { id: 'a2-error', screenId: 'A2', screen: 'Forgot password', label: 'Could not send', path: '/forgot-password', session: 'out', answers: { [FORGOT]: 'offline' }, steps: [{ fill: '#doctor-forgot-email', value: EMAIL }, { submit: '.doctors-forgot-form' }] },
+
+  // A9 Reset password
+  { id: 'a9-checking', screenId: 'A9', screen: 'Reset password (from the email link)', label: 'Checking the link', path: '/reset-password/sample-token', session: 'out', answers: { [VERIFY]: 'slow' } },
+  { id: 'a9-default', screenId: 'A9', screen: 'Reset password (from the email link)', label: 'Default', path: '/reset-password/sample-token', session: 'out' },
+  { id: 'a9-short', screenId: 'A9', screen: 'Reset password (from the email link)', label: 'Too short', path: '/reset-password/sample-token', session: 'out', steps: resetPassword('abc12', 'abc12') },
+  { id: 'a9-mismatch', screenId: 'A9', screen: 'Reset password (from the email link)', label: 'Do not match', path: '/reset-password/sample-token', session: 'out', steps: resetPassword('clinic-rounds-24', 'clinic-round-24') },
+  { id: 'a9-saving', screenId: 'A9', screen: 'Reset password (from the email link)', label: 'Saving', path: '/reset-password/sample-token', session: 'out', answers: { [RESET]: 'slow' }, steps: resetPassword('clinic-rounds-24', 'clinic-rounds-24') },
+  { id: 'a9-expired', screenId: 'A9', screen: 'Reset password (from the email link)', label: 'Link expired', path: '/reset-password/expired', session: 'out' },
+  { id: 'a9-done', screenId: 'A9', screen: 'Reset password (from the email link)', label: 'Password changed', path: '/reset-password/sample-token', session: 'out', steps: resetPassword('clinic-rounds-24', 'clinic-rounds-24') },
+
+  // A3 Create account
+  { id: 'a3-default', screenId: 'A3', screen: 'Create account', label: 'Default', path: '/register', session: 'out' },
+  { id: 'a3-errors', screenId: 'A3', screen: 'Create account', label: 'Field errors', path: '/register', session: 'out', steps: createAccount('priya.sharma@', 'abc12') },
+  { id: 'a3-creating', screenId: 'A3', screen: 'Create account', label: 'Creating', path: '/register', session: 'out', answers: { [REGISTER]: 'slow' }, steps: createAccount(EMAIL, 'clinic-rounds-24') },
+  { id: 'a3-exists', screenId: 'A3', screen: 'Create account', label: 'Account already exists', path: '/register', session: 'out', steps: createAccount('taken@hospital.com', 'clinic-rounds-24') },
+
+  { id: 'a3-google', screenId: 'A3', screen: 'Create account', label: 'Google sign-up in progress', path: '/register', session: 'out', answers: { [GOOGLE]: 'slow' }, steps: [GOOGLE_CLICK], note: "Google draws its own button, so the spinner sits on our Create account button while Google finishes." },
+
+  // A8 Set MedSyn password (after Google)
+  { id: 'a8-empty', screenId: 'A8', screen: 'Set MedSyn password (after Google)', label: 'Empty', path: '/register', session: 'out', payloads: NEEDS_PASSWORD, steps: [GOOGLE_CLICK] },
+  { id: 'a8-short', screenId: 'A8', screen: 'Set MedSyn password (after Google)', label: 'Too short', path: '/register', session: 'out', payloads: NEEDS_PASSWORD, steps: [GOOGLE_CLICK, { fill: '#google-new-password', value: 'abc123' }, { submit: '.google-dialog form' }] },
+  { id: 'a8-mismatch', screenId: 'A8', screen: 'Set MedSyn password (after Google)', label: 'Do not match', path: '/register', session: 'out', payloads: NEEDS_PASSWORD, steps: [GOOGLE_CLICK, { fill: '#google-new-password', value: 'clinic-rounds-24' }, { fill: '#google-confirm-password', value: 'clinic-round-24' }, { submit: '.google-dialog form' }] },
+  { id: 'a8-saving', screenId: 'A8', screen: 'Set MedSyn password (after Google)', label: 'Saving', path: '/register', session: 'out', payloads: NEEDS_PASSWORD, answers: { [GOOGLE_PASSWORD]: 'slow' }, steps: [GOOGLE_CLICK, { fill: '#google-new-password', value: 'clinic-rounds-24' }, { fill: '#google-confirm-password', value: 'clinic-rounds-24' }, { submit: '.google-dialog form' }] },
+
+  // A6 Profile setup
+  { id: 'a6-default', screenId: 'A6', screen: 'Profile setup', label: 'Default', path: '/profile', session: 'new' },
+  { id: 'a6-errors', screenId: 'A6', screen: 'Profile setup', label: 'Field errors', path: '/profile', session: 'new', steps: [{ fill: '#doctor-profile-phone', value: '98765' }, { submit: '.doctors-profile-form' }] },
+  { id: 'a6-saving', screenId: 'A6', screen: 'Profile setup', label: 'Saving', path: '/profile', session: 'new', answers: { [PROFILE]: 'slow' }, steps: [...PROFILE_FILLED, { submit: '.doctors-profile-form' }] },
+
+  // A5 Access code
+  { id: 'a5-empty', screenId: 'A5', screen: 'Access code', label: 'Empty, button off', path: '/coupon', session: 'no-access' },
+  { id: 'a5-entered', screenId: 'A5', screen: 'Access code', label: 'Entered', path: '/coupon', session: 'no-access', steps: redeem('SUNPHARMA-2026', false) },
+  { id: 'a5-checking', screenId: 'A5', screen: 'Access code', label: 'Checking', path: '/coupon', session: 'no-access', answers: { [REDEEM]: 'slow' }, steps: redeem('SUNPHARMA-2026') },
+  { id: 'a5-invalid', screenId: 'A5', screen: 'Access code', label: 'Invalid code', path: '/coupon', session: 'no-access', steps: redeem('SUNPHARMA-2062') },
+  { id: 'a5-expired', screenId: 'A5', screen: 'Access code', label: 'Expired code', path: '/coupon', session: 'no-access', steps: redeem('OLD-2025') },
+  { id: 'a5-used-up', screenId: 'A5', screen: 'Access code', label: 'Code used up', path: '/coupon', session: 'no-access', steps: redeem('FULL-2026') },
+  { id: 'a5-inactive', screenId: 'A5', screen: 'Access code', label: 'Code switched off', path: '/coupon', session: 'no-access', steps: redeem('OFF-2026') },
+  { id: 'a5-redeemed', screenId: 'A5', screen: 'Access code', label: 'Email already used this code', path: '/coupon', session: 'no-access', steps: redeem('USED-2026') },
+  { id: 'a5-accepted', screenId: 'A5', screen: 'Access code', label: 'Accepted', path: '/coupon', session: 'no-access', steps: redeem('SUNPHARMA-2026') },
+]
+
+
+const QUESTION_1: string =
+  'A 58-year-old with type 2 diabetes and CKD (eGFR 38, urine ACR 420 mg/g) is on metformin 1 g twice daily and a maximum-dose ARB. What should change, according to KDIGO?'
+const SUMMARISE: DemoStep = { click: '.summary-plugin-action' }
+const QUESTION_2: string = 'Summarise the latest ESC guidelines for atrial fibrillation management'
+
+function ask(question: string): DemoStep[] {
+  return [
+    { fill: '.doctors-composer-input', value: question },
+    { wait: 250 },
+    { click: '.doctors-composer-send' },
+  ]
+}
+
+const CHAT: DemoScenario[] = [
+  // C1 New chat
+  { id: 'c1-default', screenId: 'C1', screen: 'New chat', label: 'Default', path: '/chat', session: 'active' },
+  { id: 'c1-typing', screenId: 'C1', screen: 'New chat', label: 'Typing', path: '/chat', session: 'active', steps: [{ fill: '.doctors-composer-input', value: 'First-line treatment for hypertension in a patient with type 2 diabetes and CKD stage 3' }] },
+  { id: 'c1-first-time', screenId: 'C1', screen: 'New chat', label: 'First time: all set message', path: '/chat', session: 'active', flags: ['first-time'], note: 'Shown once, after a new doctor finishes the profile and access code. Leaves by itself after 6 seconds, or with the close button.' },
+  { id: 'c1-modes', screenId: 'C1', screen: 'New chat', label: 'Speed modes open', path: '/chat', session: 'active', steps: [{ click: '.doctors-mode-chip' }] },
+
+  // C2 Conversation
+  { id: 'c2-live', screenId: 'C2', screen: 'Conversation', label: 'Live run (waiting, status line, streaming)', path: '/chat/chat-1', session: 'active', flags: ['question-only'], steps: ask(QUESTION_1) },
+  { id: 'c2-waiting', screenId: 'C2', screen: 'Conversation', label: 'Waiting', path: '/chat/chat-1', session: 'active', flags: ['question-only', 'stream-waiting'], steps: ask(QUESTION_1) },
+  { id: 'c2-thinking', screenId: 'C2', screen: 'Conversation', label: 'Thinking', path: '/chat/chat-1', session: 'active', flags: ['question-only', 'stream-thinking'], steps: ask(QUESTION_1) },
+  { id: 'c2-done', screenId: 'C2', screen: 'Conversation', label: 'Complete', path: '/chat/chat-1', session: 'active' },
+  { id: 'c2-failed', screenId: 'C2', screen: 'Conversation', label: 'Failed, with Retry', path: '/chat/chat-1', session: 'active', flags: ['failed'] },
+  { id: 'c2-attached', screenId: 'C2', screen: 'Conversation', label: 'Question with attached documents', path: '/chat/chat-2', session: 'active', flags: ['attached'] },
+  { id: 'c2-reading', screenId: 'C2', screen: 'Conversation', label: 'Reading attached documents', path: '/chat/chat-2', session: 'active', flags: ['question-only', 'stream-thinking', 'reading-documents'], steps: ask(QUESTION_2) },
+  { id: 'c2-table', screenId: 'C2', screen: 'Conversation', label: 'Answer with a table', path: '/chat/chat-7', session: 'active' },
+  { id: 'c2-diagram', screenId: 'C2', screen: 'Conversation', label: 'Answer with a diagram', path: '/chat/chat-8', session: 'active' },
+  { id: 'c2-non-medical', screenId: 'C2', screen: 'Conversation', label: 'Non-medical question', path: '/chat/chat-9', session: 'active' },
+
+  // C15 Summarise this chat. Production's summary plugin: one summary, with review points.
+  { id: 'c15-writing', screenId: 'C15', screen: 'Summarise this chat', label: 'Being written', path: '/chat/chat-2', session: 'active', flags: ['summary-writing'], steps: [SUMMARISE] },
+  { id: 'c15-ready', screenId: 'C15', screen: 'Summarise this chat', label: 'Summary, with review points', path: '/chat/chat-2', session: 'active', flags: ['summary-ready'], steps: [SUMMARISE] },
+  { id: 'c15-failed', screenId: 'C15', screen: 'Summarise this chat', label: 'Could not be written', path: '/chat/chat-2', session: 'active', flags: ['summary-failed'], steps: [SUMMARISE, { wait: 6200 }] },
+  { id: 'c15-off', screenId: 'C15', screen: 'Summarise this chat', label: 'Plugin switched off: no Summarise button', path: '/chat/chat-2', session: 'active', flags: ['summary-off'], note: 'The server switches the summary plugin on or off in the bootstrap answer.' },
+
+  // C9 Menu (history and usage)
+  { id: 'c9-filled', screenId: 'C9', screen: 'Menu (history and usage)', label: 'History filled', path: '/chat/chat-1', session: 'active' },
+  { id: 'c9-empty', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Empty history', path: '/chat', session: 'active', flags: ['history-empty'] },
+  { id: 'c9-collapsed', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Menu collapsed to icons', path: '/chat/chat-1', session: 'active', flags: ['menu-collapsed'], note: 'Wide screens only. The conversation widens to use the room.' },
+  { id: 'c9-loading', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Loading history', path: '/chat', session: 'active', answers: { 'GET /conversations': 'slow' } },
+  { id: 'c9-usage-low', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Usage low', path: '/chat', session: 'active', flags: ['usage-12'] },
+  { id: 'c9-usage-near', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Usage near limit', path: '/chat', session: 'active', flags: ['usage-78'] },
+  { id: 'c9-usage-out', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Usage used up', path: '/chat', session: 'active', flags: ['usage-100'] },
+  { id: 'c9-credits', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: team, available and used', path: '/chat', session: 'active' },
+  { id: 'c9-credits-over', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: over limit', path: '/chat', session: 'active', flags: ['credits-over'] },
+  { id: 'c9-credits-none', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: none allocated yet', path: '/chat', session: 'active', flags: ['credits-none'] },
+  { id: 'c9-credits-inactive', screenId: 'C9', screen: 'Menu (history and usage)', label: "Credits: team's subscription not active", path: '/chat', session: 'active', flags: ['credits-inactive'] },
+  { id: 'c9-credits-expired', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: allocation expired', path: '/chat', session: 'active', flags: ['credits-expired'] },
+  { id: 'c9-credits-unmetered', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: unmetered', path: '/chat', session: 'active', flags: ['credits-unmetered'] },
+  { id: 'c9-credits-gaps', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Credits: some usage not fully measured', path: '/chat', session: 'active', flags: ['credits-gaps'] },
+  { id: 'c9-row-menu', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Chat row menu', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }] },
+  { id: 'c9-rename', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Renaming a chat', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }, { click: '.doctors-sidebar-chat-menu-item' }] },
+  { id: 'c9-delete', screenId: 'C9', screen: 'Menu (history and usage)', label: 'Delete a chat: confirm', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-sidebar-chat-link.is-active .doctors-sidebar-chat-menu-trigger' }, { click: '.doctors-sidebar-chat-menu-item.is-danger' }] },
+
+  // S8 Confirm dialog / T8 Log out
+  { id: 't8-menu', screenId: 'T8', screen: 'Log out', label: 'Account menu open', path: '/chat', session: 'active', steps: [{ click: '.doctors-profile-trigger' }] },
+  { id: 't8-confirm', screenId: 'T8', screen: 'Log out', label: 'Confirm', path: '/chat', session: 'active', steps: [{ click: '.doctors-profile-trigger' }, { click: '.doctors-profile-menu-item:last-child' }] },
+]
+
+const FILE_INPUT: string = '.doctors-composer-file-input'
+const PDF = { name: 'Echo_report_2026-10-14.pdf', size: 1_240_000 }
+const DOCX = { name: 'Renal_panel_Nov.docx', size: 482_000 }
+const JPG = { name: 'ECG_scan.jpg', size: 2_100_000 }
+const OPEN_FILES: DemoStep = { click: '.doctors-chat-topbar-action' }
+const OPEN_SEARCH: DemoStep = { click: '.doctors-sidebar-search' }
+
+const CHAT_MORE: DemoScenario[] = [
+  { id: 'c1-attachment', screenId: 'C1', screen: 'New chat', label: 'With attachment', path: '/chat', session: 'active', steps: [{ attach: FILE_INPUT, files: [PDF] }, { wait: 1800 }, { fill: '.doctors-composer-input', value: 'What does this echo report change in management?' }] },
+  { id: 'c1-offline', screenId: 'C1', screen: 'New chat', label: 'Offline', path: '/chat', session: 'active', flags: ['offline'] },
+  { id: 'c2-jump', screenId: 'C2', screen: 'Conversation', label: 'Scrolled up, jump to latest', path: '/chat/chat-1', session: 'active', steps: [{ wait: 600 }, { scrollTo: '.doctors-chat-active-body', top: 0 }] },
+
+  { id: 'c2-followup', screenId: 'C2', screen: 'Conversation', label: 'Follow-up turn', path: '/chat/chat-1', session: 'active', steps: [{ wait: 600 }, { scrollTo: '.doctors-chat-active-body', fraction: 1 }] },
+  { id: 'c2-mobile-1', screenId: 'C2', screen: 'Conversation', label: 'Mobile: scrolled to the answer and key points', path: '/chat/chat-2', session: 'active', steps: [{ wait: 600 }, { scrollTo: '.doctors-chat-active-body', fraction: 0.2 }], note: 'Open at phone width.' },
+  { id: 'c2-mobile-2', screenId: 'C2', screen: 'Conversation', label: 'Mobile: scrolled to the key points and table', path: '/chat/chat-2', session: 'active', steps: [{ wait: 600 }, { scrollTo: '.doctors-chat-active-body', fraction: 0.5 }], note: 'Open at phone width.' },
+  { id: 'c2-mobile-3', screenId: 'C2', screen: 'Conversation', label: 'Mobile: scrolled to the table and cautions', path: '/chat/chat-2', session: 'active', steps: [{ wait: 600 }, { scrollTo: '.doctors-chat-active-body', fraction: 0.8 }], note: 'Open at phone width.' },
+  { id: 'c2-mobile-4', screenId: 'C2', screen: 'Conversation', label: 'Mobile: scrolled to the end, sources and follow-ups', path: '/chat/chat-2', session: 'active', steps: [{ wait: 600 }, { scrollTo: '.doctors-chat-active-body', fraction: 1 }], note: 'Open at phone width.' },
+
+  // C14 Disclaimer
+  { id: 'c14-disclaimer', screenId: 'C14', screen: 'Disclaimer', label: 'Full text', path: '/disclaimer', session: 'active', note: 'Draft wording from the design. Needs the approved legal text.' },
+
+  // C3 Conversation files panel
+  { id: 'c3-docs', screenId: 'C3', screen: 'Conversation files panel', label: 'Documents', path: '/chat/chat-2', session: 'active', flags: ['attached'], steps: [OPEN_FILES] },
+  { id: 'c3-uploading', screenId: 'C3', screen: 'Conversation files panel', label: 'Uploading and failed', path: '/chat/chat-2', session: 'active', flags: ['attached', 'upload-fail-1', 'upload-stall-2'], steps: [OPEN_FILES, { attach: '.doctors-dropzone-input', files: [{ name: 'Clinic_notes.txt', size: 14_000 }] }, { wait: 1600 }, { attach: '.doctors-dropzone-input', files: [PDF] }] },
+  { id: 'c3-empty', screenId: 'C3', screen: 'Conversation files panel', label: 'No documents yet', path: '/chat/chat-1', session: 'active', steps: [OPEN_FILES] },
+  { id: 'c3-sources', screenId: 'C3', screen: 'Conversation files panel', label: 'Sources', path: '/chat/chat-2', session: 'active', flags: ['attached'], steps: [OPEN_FILES, { click: '.doctors-docs-tab:nth-child(2)' }], note: 'The server does not send a separate sources list today, so this tab shows its empty state.' },
+
+  // C6 Composer
+  { id: 'c6-long', screenId: 'C6', screen: 'Composer', label: 'Several lines', path: '/chat/chat-2', session: 'active', steps: [{ fill: '.doctors-composer-input', value: 'A 72-year-old woman with permanent atrial fibrillation, CKD stage 3b (eGFR 38) and a previous GI bleed is on apixaban 5 mg twice daily.\nShe now needs a dental extraction and her dentist asks whether to stop the anticoagulant.\nWhat do the guidelines say about peri-procedural management, and does the dose need to change for her kidney function?' }] },
+  { id: 'c6-several', screenId: 'C6', screen: 'Composer', label: 'Several attachments', path: '/chat/chat-2', session: 'active', steps: [{ attach: FILE_INPUT, files: [PDF, DOCX, JPG] }] },
+  { id: 'c6-uploading', screenId: 'C6', screen: 'Composer', label: 'Uploading', path: '/chat/chat-2', session: 'active', flags: ['upload-stall'], steps: [{ attach: FILE_INPUT, files: [PDF] }] },
+  { id: 'c6-failed', screenId: 'C6', screen: 'Composer', label: 'Upload failed', path: '/chat/chat-2', session: 'active', flags: ['upload-fail'], steps: [{ attach: FILE_INPUT, files: [PDF] }] },
+  { id: 'c6-drag', screenId: 'C6', screen: 'Composer', label: 'Dragging a file over', path: '/chat/chat-2', session: 'active', steps: [{ dragOver: '.doctors-composer-shell' }] },
+  { id: 'c6-scan', screenId: 'C6', screen: 'Composer', label: 'Refused: scanned PDF too long', path: '/chat/chat-2', session: 'active', flags: ['upload-scan-limit'], steps: [{ attach: FILE_INPUT, files: [{ name: 'Discharge_summary_scan.pdf', size: 18_400_000 }] }] },
+  { id: 'c6-too-large', screenId: 'C6', screen: 'Composer', label: 'Refused: file too large', path: '/chat/chat-2', session: 'active', steps: [{ attach: FILE_INPUT, files: [{ name: 'Full_case_file.pdf', size: 63_000_000 }] }] },
+  { id: 'c6-wrong-type', screenId: 'C6', screen: 'Composer', label: 'Refused: file type', path: '/chat/chat-2', session: 'active', steps: [{ attach: FILE_INPUT, files: [{ name: 'Lab_results.xlsx', size: 120_000 }] }] },
+  { id: 'c6-budget-near', screenId: 'C6', screen: 'Composer', label: 'Budget near limit', path: '/chat/chat-5', session: 'active', flags: ['usage-78'] },
+  { id: 'c6-budget-out', screenId: 'C6', screen: 'Composer', label: 'Budget used up', path: '/chat/chat-6', session: 'active', flags: ['usage-100'] },
+  { id: 'c6-in-progress', screenId: 'C6', screen: 'Composer', label: 'Answer in progress', path: '/chat/chat-2', session: 'active', flags: ['question-only', 'stream-thinking'], steps: ask(QUESTION_2) },
+
+  // C11 Search
+  { id: 'c11-open', screenId: 'C11', screen: 'Search chats', label: 'Open, recent chats', path: '/chat', session: 'active', steps: [OPEN_SEARCH] },
+  { id: 'c11-results', screenId: 'C11', screen: 'Search chats', label: 'Results', path: '/chat', session: 'active', steps: [OPEN_SEARCH, { fill: '.doctors-search-input', value: 'CKD' }] },
+  { id: 'c11-searching', screenId: 'C11', screen: 'Search chats', label: 'Searching', path: '/chat', session: 'active', answers: { 'GET /search': 'slow' }, steps: [OPEN_SEARCH, { fill: '.doctors-search-input', value: 'CKD' }] },
+  { id: 'c11-none', screenId: 'C11', screen: 'Search chats', label: 'No results', path: '/chat', session: 'active', steps: [OPEN_SEARCH, { fill: '.doctors-search-input', value: 'zzz' }] },
+]
+
+const SETTINGS_AND_SHELL: DemoScenario[] = [
+  // T2 Profile
+  { id: 't2-view', screenId: 'T2', screen: 'Profile', label: 'View', path: '/settings', session: 'active' },
+  { id: 't2-editing', screenId: 'T2', screen: 'Profile', label: 'Editing', path: '/settings', session: 'active', steps: [{ fill: '#settings-full-name', value: 'Dr. Priya S. Sharma' }] },
+  { id: 't2-error', screenId: 'T2', screen: 'Profile', label: 'Field errors', path: '/settings', session: 'active', steps: [{ fill: '#settings-full-name', value: '' }, { fill: '#settings-phone', value: '98765' }, { submit: '.doctors-settings-form' }] },
+  { id: 't2-saving', screenId: 'T2', screen: 'Profile', label: 'Saving', path: '/settings', session: 'active', answers: { [PROFILE]: 'slow' }, steps: [{ fill: '#settings-full-name', value: 'Dr. Priya S. Sharma' }, { submit: '.doctors-settings-form' }] },
+  { id: 't2-saved', screenId: 'T2', screen: 'Profile', label: 'Saved', path: '/settings', session: 'active', steps: [{ fill: '#settings-full-name', value: 'Dr. Priya S. Sharma' }, { submit: '.doctors-settings-form' }] },
+  { id: 't2-appearance', screenId: 'T2', screen: 'Profile', label: 'Appearance: dark', path: '/settings#appearance', session: 'active', steps: [{ click: '.doctors-settings-appearance-option:nth-child(3)' }] },
+
+  // T5 Subscription
+  { id: 't5-active', screenId: 'T5', screen: 'Subscription', label: 'Active', path: '/settings#subscription', session: 'active' },
+  { id: 't5-none', screenId: 'T5', screen: 'Subscription', label: 'No active access', path: '/settings#subscription', session: 'active', flags: ['no-grant'] },
+
+  // T9 Legal and about
+  { id: 't9-list', screenId: 'T9', screen: 'Legal and about', label: 'List', path: '/settings#legal', session: 'active' },
+  { id: 't9-terms', screenId: 'T9', screen: 'Legal and about', label: 'Terms', path: '/terms-and-conditions', session: 'active' },
+  { id: 't9-privacy', screenId: 'T9', screen: 'Legal and about', label: 'Privacy', path: '/privacy-policy', session: 'active' },
+
+  // S3 No connection
+  { id: 's3-offline', screenId: 'S3', screen: 'No connection', label: 'Offline banner (chat, composer disabled)', path: '/chat/chat-1', session: 'active', flags: ['offline'] },
+  { id: 's3-back', screenId: 'S3', screen: 'No connection', label: 'Back online', path: '/chat/chat-1', session: 'active', flags: ['offline', 'back-online'] },
+
+  // S4 Error pages
+  { id: 's4-404', screenId: 'S4', screen: 'Error pages', label: 'Page not found (404)', path: '/this-page-does-not-exist', session: 'active' },
+  { id: 's4-chat', screenId: 'S4', screen: 'Error pages', label: 'Conversation not found', path: '/chat/does-not-exist', session: 'active', answers: { 'GET /conversations/does-not-exist': { status: 404, code: 'conversation_not_found', message: 'Conversation not found' } } },
+  { id: 's4-generic', screenId: 'S4', screen: 'Error pages', label: 'Something went wrong (conversation could not load)', path: '/chat/chat-1', session: 'active', answers: { 'GET /conversations/chat-1': { status: 500, code: 'server_error', message: 'Server error' } } },
+
+  { id: 's4-server', screenId: 'S4', screen: 'Error pages', label: 'Server unavailable', path: '/chat', session: 'active', answers: { 'GET /onboarding/bootstrap': { status: 503, code: 'service_unavailable', message: 'Service unavailable' } } },
+
+  // S5 Session expired
+  { id: 's5-expired', screenId: 'S5', screen: 'Session expired', label: 'Signed out dialog', path: '/chat/chat-1', session: 'active', flags: ['session-expires'] },
+
+  // S8 Confirm dialog
+  { id: 's8-logout', screenId: 'S8', screen: 'Confirm dialog', label: 'Normal (log out)', path: '/chat/chat-1', session: 'active', steps: [{ click: '.doctors-profile-trigger' }, { click: 'button.doctors-profile-menu-item:last-of-type' }] },
+  { id: 's8-reload', screenId: 'S8', screen: 'Confirm dialog', label: 'Reload while an answer is being written', path: '/chat/chat-1', session: 'active', flags: ['question-only', 'stream-waiting'], steps: [...ask(QUESTION_1), { wait: 700 }, { key: 'r', ctrl: true }] },
+
+  // S7 Toast
+  { id: 's7-success', screenId: 'S7', screen: 'Toast', label: 'Success', path: '/chat/chat-1', session: 'active', steps: [{ wait: 400 }, { click: '.doctors-message-copy' }] },
+]
+
+export const DEMO_SCENARIO_GROUPS: DemoScenarioGroup[] = [
+  { area: 'Sign-in and onboarding', scenarios: SIGN_IN_AND_ONBOARDING },
+  { area: 'Chat', scenarios: [...CHAT, ...CHAT_MORE] },
+  { area: 'Settings and app shell', scenarios: SETTINGS_AND_SHELL },
+]
+
+export const DEMO_SCENARIOS: DemoScenario[] = DEMO_SCENARIO_GROUPS.flatMap(
+  (group: DemoScenarioGroup): DemoScenario[] => group.scenarios,
+)
+
+/**
+ * What each state needs from the server, for whoever wires this build to the
+ * real API:
+ *   'api'   reads an answer the server already gives today.
+ *   'front' needs nothing from the server: the screen does it by itself.
+ *   'check' depends on a particular server code or message. Confirm the server
+ *           sends it the way the sample server does.
+ */
+export type DemoBacking = 'api' | 'front' | 'check'
+
+const FRONT_ONLY: ReadonlySet<string> = new Set<string>([
+  'a1-email-error', 'a1-signing-in', 'a1-offline', 'a1-google',
+  'a2-email-error', 'a2-sending',
+  'a9-checking', 'a9-short', 'a9-mismatch', 'a9-saving',
+  'a3-errors', 'a3-creating', 'a3-google',
+  'a8-empty', 'a8-short', 'a8-mismatch', 'a8-saving',
+  'a6-errors', 'a6-saving',
+  'a5-empty', 'a5-entered', 'a5-checking',
+  'c1-typing', 'c1-first-time', 'c1-modes', 'c1-attachment', 'c1-offline',
+  'c2-jump', 'c2-mobile-1', 'c2-mobile-2', 'c2-mobile-3', 'c2-mobile-4',
+  'c9-collapsed', 'c9-loading', 'c9-row-menu', 'c9-rename', 'c9-delete',
+  't8-menu', 't8-confirm',
+  'c14-disclaimer',
+  'c6-long', 'c6-several', 'c6-drag', 'c6-too-large', 'c6-wrong-type', 'c6-in-progress',
+  'c11-open', 'c11-searching',
+  't2-editing', 't2-error', 't2-saving', 't2-appearance',
+  't9-list', 't9-terms', 't9-privacy',
+  's3-offline', 's3-back', 's4-404', 's8-logout', 's8-reload', 's7-success',
+])
+
+const NEEDS_CHECK: ReadonlyMap<string, string> = new Map<string, string>([
+  ['a1-wrong', 'Shown when sign-in is refused with code invalid_credentials.'],
+  ['a1-google-only', 'Shown when sign-in is refused because the account was made with Google. Confirm the code the server sends.'],
+  ['a2-error', 'Shown when the reset email request fails.'],
+  ['a9-expired', 'Shown when the reset link check is refused with code invalid_reset_token.'],
+  ['a3-exists', 'Shown when registration is refused with code email_already_registered.'],
+  ['a5-invalid', 'Shown for code access_code_not_found.'],
+  ['a5-expired', 'Shown for code expired_access_code.'],
+  ['a5-used-up', 'Shown for code access_code_fully_redeemed.'],
+  ['a5-inactive', 'Shown for code inactive_access_code.'],
+  ['a5-redeemed', 'Shown for code duplicate_email_redemption.'],
+  ['c2-waiting', 'The friendly status words are matched to the status messages the stream sends (lib/doctorsStatusWords.ts). Check the list against the live messages.'],
+  ['c2-thinking', 'The friendly status words are matched to the status messages the stream sends (lib/doctorsStatusWords.ts). Check the list against the live messages.'],
+  ['c2-reading', 'Shown while the stream reports it is reading attached documents. Check the status message it matches.'],
+  ['c2-failed', 'Shown when a saved answer has status failed. Retry asks the same question again.'],
+  ['c2-non-medical', 'The server returns its own reply for a non-medical question; this is how that reply looks.'],
+  ['c15-failed', 'Shown when the summary settles with status failed.'],
+  ['c15-off', 'The server switches the summary plugin on or off in the bootstrap answer.'],
+  ['c9-usage-near', 'Colour only, from the percentage the server sends (75 and above). Confirm the threshold.'],
+  ['c9-usage-out', 'Colour only, from the percentage the server sends (100). Confirm the threshold.'],
+  ['c6-budget-near', 'The notice and its threshold (75 percent) are a front-end placeholder. Confirm what the server does near the limit.'],
+  ['c6-budget-out', 'The question box is switched off at 100 percent. This is a front-end placeholder: confirm what the server does at the limit, and whether credits (is_over_limit) should drive it instead.'],
+  ['c3-uploading', 'The failed row shows the message the server sends when an upload is refused.'],
+  ['c6-failed', 'Shows the message the server sends when an upload is refused.'],
+  ['c6-scan', 'Shown for upload refusal code scanned_pdf_limit.'],
+  ['s4-chat', 'Shown when a conversation is refused with status 404.'],
+  ['s4-generic', 'Shown when a conversation fails to load with a server error.'],
+  ['s4-server', 'Shown when the bootstrap call fails with a server error or cannot be reached.'],
+  ['s5-expired', 'Shown when the server refuses the session and the refresh also fails (status 401).'],
+  ['t5-none', 'Shown when the bootstrap answer has no access grant.'],
+])
+
+export function backingFor(scenario: DemoScenario): DemoBacking {
+  if (NEEDS_CHECK.has(scenario.id)) return 'check'
+  return FRONT_ONLY.has(scenario.id) ? 'front' : 'api'
+}
+
+/** The note for a state: its own, or what to confirm with the server. */
+export function noteFor(scenario: DemoScenario): string | undefined {
+  return NEEDS_CHECK.get(scenario.id) ?? scenario.note
+}

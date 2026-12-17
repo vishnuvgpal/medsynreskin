@@ -61,42 +61,29 @@ const emit = defineEmits<{
 </template>
 
 <style scoped lang="scss">
+@use '@/assets/css/doctors-mixins' as m;
+
 .doctors-summary-footer {
-  flex-shrink: 0;
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--medask-ink-200);
-  background-color: #fff;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
 }
 
 .doctors-summary-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.625rem;
-  border: 1px solid var(--medask-ink-200);
-  border-radius: 0.375rem;
-  background-color: #fff;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--medask-ink-700);
-  text-decoration: none;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background-color: var(--medask-ink-50);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(1px);
-  }
+  @include m.button-secondary;
+  height: 36px;
+  padding: 0 10px;
+  @include m.text-sm;
 
   &:disabled {
-    opacity: 0.5;
     cursor: not-allowed;
+    opacity: 0.5;
   }
 }
+
 </style>

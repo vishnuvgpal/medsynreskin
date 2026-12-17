@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { useReloadConfirmation } from '@/composables/useReloadConfirmation'
 
-import { onMounted, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
 import DoctorsConfirmDialog from '@/components/medask-doctors/shared/DoctorsConfirmDialog.vue'
+import DoctorsConnectionBanner from '@/components/medask-doctors/shared/DoctorsConnectionBanner.vue'
+import DoctorsFullPageMessage from '@/components/medask-doctors/shared/DoctorsFullPageMessage.vue'
 import DoctorsSearchModal from '@/components/medask-doctors/shared/DoctorsSearchModal.vue'
+import DoctorsSessionExpiredDialog from '@/components/medask-doctors/shared/DoctorsSessionExpiredDialog.vue'
 import DoctorsToastHost from '@/components/medask-doctors/shared/DoctorsToastHost.vue'
 import { useMedaskDoctorsAuthStore } from '@/stores/medaskDoctorsAuth'
 import { useMedaskDoctorsUiStore } from '@/stores/medaskDoctorsUi'
@@ -19,6 +22,17 @@ const route = useRoute()
 const router = useRouter()
 const { isMobileSidebarOpen, isSearchOpen, confirmDialog } =
   storeToRefs(uiStore)
+
+// A screen's code could not be fetched (for example the connection dropped part-way).
+const screenFailedToLoad = ref<boolean>(false)
+router.onError((): void => {
+  screenFailedToLoad.value = true
+})
+/** A full-page message replaces the screen when the app cannot show it at all. */
+const pageFailure = computed<'server' | 'generic' | null>((): 'server' | 'generic' | null => {
+  if (authStore.isServerUnavailable) return 'server'
+  return screenFailedToLoad.value ? 'generic' : null
+})
 
 function redirectTarget(): string | null {
   const requiresDoctorSession: boolean =
@@ -111,6 +125,8 @@ watch(isMobileSidebarOpen, (value: boolean): void => {
 onMounted(async (): Promise<void> => {
   window.addEventListener('keydown', handleEscape)
   await authStore.hydrate()
+  // With the server unreachable nobody can be told apart from signed out, so stay on this address.
+  if (authStore.isServerUnavailable) return
   await applyRouteGate()
 })
 
@@ -121,7 +137,10 @@ onUnmounted((): void => {
 </script>
 
 <template>
-  <RouterView />
+  <DoctorsFullPageMessage v-if="pageFailure" :kind="pageFailure" />
+  <RouterView v-else />
+  <DoctorsSessionExpiredDialog v-if="authStore.isSessionExpired" />
+  <DoctorsConnectionBanner />
   <DoctorsToastHost />
   <DoctorsConfirmDialog />
   <DoctorsSearchModal />

@@ -21,20 +21,36 @@ const summaryStore = useMedaskDoctorsSummaryStore()
 </template>
 
 <style scoped lang="scss">
+@use '@/assets/css/doctors-mixins' as m;
+
 /* Matches the top bar's action buttons; the plugin owns its own button. */
 .summary-plugin-action {
-  flex-shrink: 0;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
-  height: 2.125rem;
-  padding: 0 0.875rem;
-  border: 1px solid var(--medask-ink-200);
-  border-radius: 0.625rem;
-  background-color: #fff;
-  color: var(--medask-ink-700);
-  font-size: 0.8125rem;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
   font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  @include m.text-sm;
+  @include m.focus-visible-ring;
+
+  &:hover {
+    border-color: var(--border-primary);
+    background-color: var(--bg-secondary);
+  }
+}
+
+@media (max-width: 767px) {
+  .summary-plugin-action span {
+    display: none;
+  }
 }
 </style>

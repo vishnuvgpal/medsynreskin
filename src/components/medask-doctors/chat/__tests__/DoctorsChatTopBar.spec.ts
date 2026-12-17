@@ -56,7 +56,7 @@ describe('DoctorsChatTopBar document toggle', (): void => {
       /\.doctors-chat-column \.doctors-chat-topbar \{[^}]*padding-inline: min\(2rem, 2%\);/s,
     )
     expect(topbarSource).toContain('padding: 0.875rem 2rem;')
-    expect(topbarSource).toContain('height: 2.125rem;')
+    expect(topbarSource).toContain('height: 36px;')
     expect(topbarSource).toContain('flex-shrink: 0;')
   })
 
@@ -74,7 +74,7 @@ describe('DoctorsChatTopBar document toggle', (): void => {
     }
   })
 
-  it('places the PDF action right after copy and emits pdf on click', async (): Promise<void> => {
+  it('places the PDF action just before copy and emits pdf on click', async (): Promise<void> => {
     const wrapper = mount(DoctorsChatTopBar, {
       props: { title: 'Clinical review' },
     })
@@ -82,8 +82,9 @@ describe('DoctorsChatTopBar document toggle', (): void => {
       const actions: string[] = wrapper
         .findAll('.doctors-chat-topbar-actions > button')
         .map((button): string => button.attributes('aria-label') ?? '')
+      // The new design puts PDF before the copy icon: Documents, plugin actions, PDF, copy.
       const copyIndex: number = actions.indexOf('Copy conversation')
-      expect(actions[copyIndex + 1]).toBe('Save conversation as PDF')
+      expect(actions[copyIndex - 1]).toBe('Save conversation as PDF')
 
       await wrapper.get('[aria-label="Save conversation as PDF"]').trigger('click')
       expect(wrapper.emitted('pdf')).toHaveLength(1)

@@ -78,21 +78,39 @@ const partiallyMeasuredUsageCount: ComputedRef<number> = computed<number>(
 const unmeasuredUsageCount: ComputedRef<number> = computed<number>(
   (): number => props.usage?.unmeasured_usage_count ?? 0,
 )
+// The bar turns amber, then red, as the day's usage climbs. Colour only: the
+// figures and wording are the server's.
+const NEAR_LIMIT_PERCENTAGE: number = 75
+const LIMIT_PERCENTAGE: number = 100
+const level: ComputedRef<'ok' | 'near' | 'out'> = computed<'ok' | 'near' | 'out'>(
+  (): 'ok' | 'near' | 'out' => {
+    if (dailyPercentage.value >= LIMIT_PERCENTAGE) return 'out'
+    if (dailyPercentage.value >= NEAR_LIMIT_PERCENTAGE) return 'near'
+    return 'ok'
+  },
+)
 const hasMeasurementGaps: ComputedRef<boolean> = computed<boolean>(
   (): boolean => partiallyMeasuredUsageCount.value > 0 || unmeasuredUsageCount.value > 0,
 )
 </script>
 
 <template>
-  <div class="doctors-usage-card" data-testid="doctors-usage-card">
+  <div class="doctors-usage-card" :class="`is-${level}`" data-testid="doctors-usage-card">
     <div class="doctors-usage-header">
       <span>Today&apos;s usage</span>
       <span class="doctors-usage-value">{{ dailyPercentage }}%</span>
     </div>
-    <div class="doctors-usage-track">
+    <div
+      class="doctors-usage-track"
+      role="progressbar"
+      :aria-valuenow="dailyPercentage"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Today's usage"
+    >
       <div
         class="doctors-usage-bar"
-        :style="{ width: `${dailyPercentage}%` }"
+        :style="{ width: `${Math.min(100, dailyPercentage)}%` }"
       />
     </div>
     <div class="doctors-usage-footer">{{ resetsAtLabel }}</div>
@@ -161,81 +179,104 @@ const hasMeasurementGaps: ComputedRef<boolean> = computed<boolean>(
 </template>
 
 <style scoped lang="scss">
+@use '@/assets/css/doctors-mixins' as m;
+
 .doctors-usage-card {
-  margin: 0.75rem 1rem 1rem;
-  padding: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.875rem;
-  background-color: rgba(255, 255, 255, 0.06);
+  position: relative;
+  z-index: 1;
+  margin: 8px 12px 0;
+  padding: 12px 8px;
+  border-top: 1px solid var(--border-secondary);
 }
 
 .doctors-usage-header {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 0.625rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  @include m.text-xs;
 }
 
 .doctors-usage-value {
-  color: var(--medask-teal-400);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .doctors-usage-track {
-  height: 0.375rem;
-  margin-bottom: 0.5rem;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.08);
+  height: 6px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-quaternary);
   overflow: hidden;
 }
 
 .doctors-usage-bar {
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #2ba8a0, #4dbdb5);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-accent);
+  transition: width 0.2s ease;
 }
 
 .doctors-usage-footer {
-  font-size: 0.71875rem;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--text-tertiary);
+  @include m.text-xs;
+}
+
+.doctors-usage-card.is-near {
+  .doctors-usage-value { color: var(--text-warning-primary); }
+  .doctors-usage-bar { background-color: var(--fg-warning-primary); }
+}
+
+.doctors-usage-card.is-out {
+  .doctors-usage-value { color: var(--text-error-primary); }
+  .doctors-usage-bar { background-color: var(--bg-error-solid); }
 }
 
 .doctors-usage-note {
-  margin: 0.75rem 0 0;
-  font-size: 0.71875rem;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.72);
+  margin: 10px 0 0;
+  color: var(--text-tertiary);
+  @include m.text-xs;
 }
 
 .doctors-usage-accounting {
-  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-secondary);
 }
 
 .doctors-usage-row {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.71875rem;
-  line-height: 1.6;
+  gap: 12px;
+  @include m.text-xs;
 
   dt {
     margin: 0;
+    color: var(--text-tertiary);
     font-weight: 400;
-    color: rgba(255, 255, 255, 0.62);
   }
 
   dd {
+    min-width: 0;
     margin: 0;
+    overflow: hidden;
+    color: var(--text-primary);
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
+    font-variant-numeric: tabular-nums;
     text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
 .doctors-usage-over-limit {
-  color: var(--medask-state-failed);
+  color: var(--text-error-primary) !important;
 }
 </style>

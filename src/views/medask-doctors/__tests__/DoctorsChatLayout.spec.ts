@@ -281,7 +281,7 @@ describe('DoctorsChatLayout real composition', (): void => {
       )
       if (component === DoctorSettingsView) {
         expect(wrapper.find('form').exists()).toBe(true)
-        expect(wrapper.findAll('.doctors-settings-nav a')).toHaveLength(3)
+        expect(wrapper.findAll('.doctors-settings-nav a')).toHaveLength(5)
         expect(wrapper.text()).toContain('Save changes')
       }
       wrapper.unmount()
@@ -328,14 +328,15 @@ describe('DoctorsChatLayout real composition', (): void => {
     expect(wrapper.find('[aria-label="Documents and sources"]').exists()).toBe(
       true,
     )
-    await wrapper.get('.doctors-docs-close').trigger('click')
-    expect(store.isDocumentsPanelOpen).toBe(false)
+    // The panel starts closed. The top bar button opens it; its own close button closes it.
     const documentsToggle = wrapper
       .findAll('.doctors-chat-topbar-action')
       .find((button): boolean => button.text().includes('Documents'))
     expect(documentsToggle).toBeDefined()
     await documentsToggle!.trigger('click')
     expect(store.isDocumentsPanelOpen).toBe(true)
+    await wrapper.get('.doctors-docs-close').trigger('click')
+    expect(store.isDocumentsPanelOpen).toBe(false)
   })
 
   it('retains mode options and attachment actions inside bounded composition', async (): Promise<void> => {
