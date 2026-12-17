@@ -170,7 +170,7 @@ const HANDLERS: Record<string, Handler> = {
   'POST /auth/forgot-password-requests': (): unknown => ({ message: 'ok' }),
   'POST /auth/forgot-password-verifications': ({ body }): unknown => {
     if (body.token === 'expired') {
-      throw new DemoRefusal(400, 'invalid_reset_token', 'Reset link is invalid or has expired')
+      throw new DemoRefusal(400, 'invalid_or_expired_password_reset_token', 'This password reset link is invalid or has expired.')
     }
     return { valid: true }
   },

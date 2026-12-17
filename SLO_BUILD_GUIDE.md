@@ -7,7 +7,6 @@ For the developer taking the reskin into the production doctor app (`medask_doct
 A design reskin of the doctor app that is live today. Same features, same APIs, new look, plus the small states a real user runs into (a wrong password message under the field, an offline banner, a 404 page, a signed-out dialog, dark mode).
 
 - **No backend work.** Every screen uses an API production already has.
-- **No patient layer.** That comes later as its own piece of work.
 - **No new features.** Summarise, PDF, copy, attachments, credits and search already exist in production. They keep their behaviour and get the new look.
 
 ## 2. What you have
@@ -24,7 +23,40 @@ The first commit is production untouched (sentinel `main`, 17 Dec 2026). Everyth
 
 The reference build uses your file names, class names, props, store shapes and folder layout, and follows `AGENTS.md`. It passes type check and all 726 tests, including production's own plugin and export tests.
 
-## 3. How to use the reference build with Slo
+## 3. Pages and parts that are removed or changed
+
+Be explicit about these in the specs, so Slo does not restyle something that is going away or rebuild something that was dropped on purpose.
+
+**Removed**
+
+| What | In production today | In the reskin |
+|---|---|---|
+| Welcome page (`/welcome`, `DoctorWelcomeView`) | Shown once after a new doctor finishes the profile and access code | Removed. The doctor lands on the empty chat and sees one toast, once: "You're all set, <name>". `/welcome` redirects to the chat |
+| Sample-question cards on the empty chat | Shown under the heading | Removed. The empty chat is the mark and "Ask a clinical question" |
+| "Stored at" line in the files panel | Shown at the foot of the panel | Removed |
+| Beta badge beside the logo | Shown | Removed |
+| Redirect for an unknown address | Any unknown address goes to the start page | Replaced by a 404 page |
+
+**Changed in how it is shown, not in what it does**
+
+| What | In production today | In the reskin |
+|---|---|---|
+| Summary | A panel beside the chat | A dialog over the chat; full screen on a phone |
+| A refused or failed file | A toast | A message inside the question box |
+| Menu | Dark blue | Light, and folds to a strip of icons |
+| Files panel | Opens by itself on a conversation | Starts closed |
+| Profile in Settings | Always editable | Shown first, edited on request |
+| Answer status line | The server's own text | Fixed, friendly words matched to the server's text |
+| Chat bar on a phone | Title and buttons | Buttons only; the phone top bar has the title |
+
+**Left in the code, not shown, not restyled**
+
+| What | Why |
+|---|---|
+| Plan page and Payment page (`DoctorPlanView`, `DoctorPaymentView`) | They only appear when the `directSubscription` switch is on. It is off in production and they are not in the designs. Do not restyle them and do not delete them. One line changed: after payment the doctor goes to the chat, because Welcome is gone |
+| `DoctorEntryView`, `DoctorsSourceDrawer`, `DoctorsStarterCardGrid`, `api/medaskDoctorsClient.ts` | Nothing uses them. Untouched |
+
+## 4. How to use the reference build with Slo
 
 Treat the reference build as the worked answer, and let Slo do the work in sentinel through its normal two workflows (Specification Development, then Code-Test-Review). Do not copy the folder over production in one go: production keeps moving, and the review steps are where mistakes get caught.
 
@@ -36,7 +68,7 @@ Treat the reference build as the worked answer, and let Slo do the work in senti
 
 **Run in manual mode** for the first request, and read the context bundle before the spec is drafted. Check that Slo has picked up the reference build and has understood "restyle, do not rewrite".
 
-## 4. The order to build in
+## 5. The order to build in
 
 Six requests, in this order. Each one leaves the app working and can be merged by itself. The first is the base for all the others.
 
@@ -51,7 +83,7 @@ Six requests, in this order. Each one leaves the app working and can be merged b
 
 After request 1 the app already looks different, because production's old colour names are pointed at the new colours. Screens not yet restyled keep working.
 
-## 5. The requests
+## 6. The requests
 
 Each block below is ready to save as `request.md` in its own numbered folder under your feature-requests root. Replace `<reference>` with the path to your clone of `medsynreskin`.
 
@@ -117,19 +149,24 @@ when something goes wrong.
   gaps). Only its look changes.
 - Deleting a chat asks first. There is no Undo.
 - Logging out asks first.
-- When the browser is offline, a banner says so and the question box is
-  switched off until the connection returns.
-- When the session ends and cannot be renewed, a dialog says the doctor
-  has been signed out and takes them to sign in.
+- Offline is decided in the browser, not by the server: the browser's
+  own online and offline events. While offline, a banner says so and the
+  question box is switched off. When the connection returns the banner
+  says "Back online" for a few seconds.
+- When a request is refused with 401 and the token refresh also fails,
+  a dialog says the session has ended and takes the doctor to sign in.
+  Today the doctor is sent to sign in with no explanation.
+- When the first call on opening the app gets no answer or a 5xx, the
+  "not reachable" page shows. Today this looks the same as signed out.
 - A page that does not exist shows a 404 page. A conversation that does
   not exist, a page that fails to load and an unreachable server each
   show their own full-page message.
 - Toasts can carry a title, a close button, an error look and one button.
-- The production patients entry in the menu stays as it is, behind its
-  flag.
+- An unknown address shows the 404 page. Today it redirects to the start
+  page.
 
 ## Out of scope
-The patient layer. The Plan and Payment pages.
+The Plan and Payment pages. They stay in the code as they are.
 
 ## Done when
 - States C9, C11, T8, S3, S4, S5, S7 and S8 on the states page match the
@@ -137,10 +174,9 @@ The patient layer. The Plan and Payment pages.
 - The usage card's existing tests pass unchanged.
 
 ## Open questions
-- The usage bar turns amber at 75 percent and red at 100. Is that the
-  right threshold, or should credits drive it? Owner: backend.
-- The signed-out dialog says "after a period without activity". Does that
-  match the session rule? Owner: backend.
+- The usage bar turns amber at 75 percent and red at 100. The server
+  does not act on this percentage. Keep the colours, or drop them?
+  Owner: product.
 
 ## Screens and references
 <reference>/REFERENCE_BUILD.md, sections "Menu (sidebar)" and "Settings
@@ -188,11 +224,17 @@ The summary panel (request 4). Any change to the chat API or the stream.
   PDF all work against the real server.
 
 ## Open questions
-- The friendly status words are matched to a list of server status
-  messages. Is the list complete? Owner: backend.
-- The question box shows a notice at 75 percent usage and switches off at
-  100. Is that wanted, and what does the server do at the limit?
-  Owner: backend and product.
+- The friendly status words are matched to the server's status text.
+  The server writes that text freely, so a reworded message falls back
+  to "Working on your answer". Is a fixed status code from the server
+  wanted later? Owner: backend.
+- The reference build shows a notice in the question box at 75 percent
+  usage and switches the box off at 100. The server does not stop
+  questions on this percentage. It refuses a question only for credits
+  (insufficient_credits, no_active_credit_allocation). Decide before
+  building: drop the percentage states, or drive them from credits.
+  Do not build the switch-off at 100 percent as it stands.
+  Owner: product.
 
 ## Screens and references
 <reference>/REFERENCE_BUILD.md, sections "Chat" and "Top bar".
@@ -245,10 +287,18 @@ messages when something is wrong.
 
 ## Rules
 - A mistake in a field shows under that field, in words.
-- Wrong email or password, an account that already exists, an expired
-  reset link and each access code refusal show the message that fits the
-  code the server sends. No new server codes.
-- Sign-in says so when the browser is offline.
+- The server already sends a code with each refusal. The screens act on
+  these codes: invalid_credentials (wrong email or password),
+  email_already_registered (offer sign in or reset), and for an account
+  made with Google, password_login_unavailable (show the server's
+  message). No new server codes.
+- Access code refusals show the server's message under the field. The
+  codes are access_code_not_found, expired_access_code,
+  access_code_fully_redeemed, inactive_access_code and
+  duplicate_email_redemption.
+- An expired or used reset link shows the "link has expired" page.
+- Sign-in, create account, forgot password and the access code page say
+  so when the browser is offline. This is decided in the browser.
 - Google sign-in behaves exactly as today.
 - Profile setup is two steps.
 - The Welcome page is removed. A doctor who has just finished setting up
@@ -258,7 +308,7 @@ messages when something is wrong.
 - The product is called MedSyn everywhere.
 
 ## Out of scope
-Email verification codes. Sign in with Apple. Any change to the auth API.
+Email verification codes. Any change to the auth API.
 
 ## Done when
 - States A1, A2, A3, A5, A6, A8, A9 and A10, and C1 "First time", match
@@ -267,8 +317,9 @@ Email verification codes. Sign in with Apple. Any change to the auth API.
   and reach the chat against the real server.
 
 ## Open questions
-- Confirm the code the server sends when an account was made with Google
-  and the doctor tries a password. Owner: backend.
+- A deactivated account is refused with code account_deactivated. Today
+  and in the reference build it shows the server's message in the
+  ordinary error line. Is a dedicated message wanted? Owner: product.
 
 ## Screens and references
 <reference>/REFERENCE_BUILD.md, section "Sign-in and onboarding".
@@ -291,7 +342,7 @@ privacy, disclaimer), in the new design.
   "Back to MedSyn".
 
 ## Out of scope
-Plan and Payment pages. Account deletion.
+The Plan and Payment pages. They stay in the code as they are.
 
 ## Done when
 - States T2, T5 and T9 match the reference build in light and dark.
@@ -305,27 +356,113 @@ Plan and Payment pages. Account deletion.
 <reference>/REFERENCE_BUILD.md, section "Settings and shell".
 ```
 
-## 6. States that depend on the server
+## 7. States: where each one comes from
 
-The states page marks each state with a dot.
+Production today has few of these states. The tables say, for each one, who decides it (the browser or the server), the exact trigger, and whether production shows it today. The server side was read from the sentinel code on 17 Dec 2026.
 
-| Dot | Count | Meaning |
-|---|---|---|
-| Green | 39 | Reads an answer the server gives today |
-| Grey | 61 | Front end only |
-| Amber, dashed | 29 | Depends on a server code or message. Hover it to see what to confirm |
+"Browser" means the front end decides alone and nothing is needed from the server. "Server" means the front end reacts to an answer the server already gives.
 
-Go through the 29 amber states with the backend before or during the request they belong to. They are listed in `REFERENCE_BUILD.md` under "What each state needs from the server". The sample server in the reference build shows the code each one expects.
+The states page marks the same thing with a dot: green reads an answer the server gives today (39), grey is front end only (61), amber depends on a specific code or message (29).
 
-## 7. Checking your work
+### Connection and session
+
+| State | Decided by | Trigger | In production today |
+|---|---|---|---|
+| Offline banner, question box off | Browser | The browser's `offline` event, and `navigator.onLine` on load. No call to the server | No. A question fails with a generic error |
+| "Back online" | Browser | The browser's `online` event. Shown for a few seconds | No |
+| Offline message on sign-in, create account, forgot password, access code | Browser | The request fails before reaching the server, or `navigator.onLine` is false | No. Shows the browser's raw error text |
+| Session ended dialog | Server | A request gets 401 and the token refresh also fails. The server ends a session when the refresh token runs out, not after idle time | Partly. The doctor is sent to sign in with no message |
+| "MedSyn is not reachable" page | Server | The first call on opening the app gets no answer or a 5xx | No. Looks the same as signed out |
+| 404 page | Browser | The address matches no route | No. Redirects to the start page |
+| "Conversation no longer available" | Server | Loading a conversation is refused with `conversation_not_found` (404) | No dedicated page |
+| "Something went wrong" on a conversation | Server | Loading a conversation fails for any other reason | No |
+| Reload warning while an answer is being written | Browser | The doctor reloads during an answer | Yes. Restyled |
+
+One caution on offline: the browser reports "online" when the device has a network but the network has no internet. In that case the banner does not show and the request simply fails. This is normal browser behaviour and is accepted.
+
+### Sign-in, account and access code
+
+| State | Decided by | Trigger | In production today |
+|---|---|---|---|
+| Email format, password length, passwords do not match | Browser | Checked on the form before anything is sent | Partly. Length and match exist; the email check and the message under the field are new |
+| Wrong email or password | Server | 401 `invalid_credentials` | Yes, as the server's text in one error line. Now a titled alert with a reset link |
+| Account uses Google sign-in | Server | 401 `password_login_unavailable`, message "This account uses Google sign-in. Please sign in with Google." | Yes, as the server's text |
+| Account already exists | Server | 400 `email_already_registered` | Yes, as the server's text. Now an info box with sign in and reset links |
+| Deactivated account | Server | `account_deactivated` | Yes, as the server's text. Not drawn as its own state |
+| Reset link checking | Browser | While the link check is running | Yes |
+| Reset link expired | Server | The link check is refused (`invalid_or_expired_password_reset_token`) | Yes. Reworded and restyled |
+| Reset email sent | Server | The request succeeds | Yes. Restyled |
+| Reset email could not be sent | Browser | The request did not reach the server | No |
+| Google: set a password, link an account | Server | Google sign-in answers `password_required` or `link_confirmation_required` | Yes. Restyled |
+| Access code not found, expired, used up, inactive, already redeemed | Server | 400 with `access_code_not_found`, `expired_access_code`, `access_code_fully_redeemed`, `inactive_access_code`, `duplicate_email_redemption`. The screen shows the server's message | Yes, in one error line. Now under the field |
+| Access code service down | Server | 503 `medask_admin_unavailable` | Yes, as the server's text. Not drawn as its own state |
+| Code accepted | Server | The redeem call succeeds | Partly. Goes straight on; the confirmation is new |
+| Saving, signing in, checking (busy buttons) | Browser | While a request is running | Partly |
+
+### Chat
+
+| State | Decided by | Trigger | In production today |
+|---|---|---|---|
+| Status line while an answer is prepared | Server | Status text on the answer stream, mapped to fixed words in `lib/doctorsStatusWords.ts`. Unknown text shows "Working on your answer" | Yes, as the server's raw text |
+| "Reading attached documents" | Server | The same stream, when files are attached | Yes |
+| Answer failed, with Retry | Server | The saved answer has status `failed`. Retry asks the same question again | Partly. The note exists; Retry is new |
+| Answer interrupted | Server | The saved answer has status `interrupted` | Yes. Kept, restyled, not on the states page |
+| Non-medical question | Server | The server sends its fixed reply as a normal answer. The screen cannot tell it apart | Yes |
+| Answer with a table or a diagram | Server | Markdown table, or a mermaid block | Yes. Restyled |
+| Jump to latest | Browser | The doctor has scrolled up in a long conversation | No |
+| First-time toast "You're all set" | Browser | Once, on the first chat after setup | No. Replaces the Welcome page |
+| Speed mode menu | Browser | The doctor opens the menu. The five modes are production's | Yes. Restyled |
+
+### Files
+
+| State | Decided by | Trigger | In production today |
+|---|---|---|---|
+| File too large (50 MB) | Browser first, server again | Checked before upload; the server also refuses with `document_too_large` | Yes, as a toast. Now in the question box |
+| Wrong file type | Browser first, server again | Checked before upload; the server refuses with `unsupported_document_type` or `legacy_document_type` (.doc) | Yes, as a toast. Now in the question box |
+| Scanned PDF too long | Server | 422 `scanned_pdf_too_large`, message "The scanned PDF exceeds the supported page or image-size limit" | Yes, as a toast |
+| Upload failed | Server | Any other upload refusal. The screen shows the server's message | Yes, as a toast |
+| Uploading, with progress | Browser | While the upload runs. Send is held back until it ends | Yes. Restyled |
+| Drag a file over the question box | Browser | Drag events | Yes. Restyled |
+| Files panel: empty, list, sources | Server | The conversation's documents and cited sources | Yes. Restyled |
+
+### Menu, search and usage
+
+| State | Decided by | Trigger | In production today |
+|---|---|---|---|
+| History loading, history empty | Browser | Before the list arrives; when it arrives empty | No. Nothing is shown |
+| Menu folded to icons | Browser | The doctor's choice, remembered on that browser | No |
+| Rename, delete with confirm | Server | The existing rename and delete calls | Yes. Restyled |
+| Log out confirm | Browser | Before the existing log out call | No. Logs out at once |
+| Search: recent chats, results, none | Server | The existing search call | Partly. Recent chats before typing is new |
+| Search: searching | Browser | While the search call runs | No |
+| Usage card: team, credits, unmetered, not allocated, inactive, expired, over limit, measurement gaps | Server | Fields of the usage answer (`allocation_state`, `is_over_limit` and the rest) | Yes. Restyled only |
+| Usage bar amber at 75, red at 100 | Browser | Colour from the percentage the server sends. The percentage is questions asked today out of 100 and the server does not act on it | No |
+| Question box notice at 75, switched off at 100 | Browser | The same percentage | No. See "Decisions to take" |
+| Summarise button hidden | Server | The bootstrap answer says the summary plugin is off | Yes |
+| Summary: being written, ready, failed | Server | The summary's status from the plugin | Yes. Now in a dialog |
+
+### Settings
+
+| State | Decided by | Trigger | In production today |
+|---|---|---|---|
+| Profile: view, edit, field errors, saving, saved | Browser for the checks, server for the save | The existing profile save | Partly. View-then-edit and field errors are new |
+| Appearance: light, dark, follow the device | Browser | Saved on that browser. The server does not store it | No |
+| Subscription: active, none | Server | The access grant in the bootstrap answer | Yes. Restyled |
+| Legal pages | Browser | Static pages | Yes. Restyled |
+
+## 8. Decisions to take before building
+
+These came out of reading the server code. Each one changes what gets built.
+
+1. **Usage at the limit.** The reference build switches the question box off at 100 percent of "today's usage". The server does not. The percentage is only a count of today's questions out of 100. What the server enforces is credits: it refuses a new question with 402 `insufficient_credits` or 403 `no_active_credit_allocation`, and only when credit enforcement is switched on for the deployment. Suggested: drop the 75 and 100 percent states from the question box, and show a clear message when the server refuses a question for credits. Until this is decided, do not build the percentage switch-off.
+2. **A question refused for credits.** There is no designed state for the 402 and 403 refusals above. Today the doctor sees the server's text. This needs a short message in the question box, for example "Your team has no credits left. Ask your administrator." Wording to be agreed.
+3. **Status words.** The friendly words depend on matching the server's free text. It works today and fails safe. A fixed status code on the stream would make it reliable. Not needed for the reskin.
+4. **Offline banner on a phone.** It sits over the Documents and Summarise row while it shows. Accept it, or move it into the page so it pushes the content down.
+5. **Deactivated account and access code service down.** Both show the server's text in the ordinary error line. Decide whether either needs its own message.
+6. **Disclaimer page.** It carries draft wording and needs the approved text.
+
+## 9. Checking your work
 
 - Open the same state in your build and in the click-through, side by side, in light and dark, wide and phone width.
 - The reference build's tests show which existing specs had to change and why (`REFERENCE_BUILD.md`, "Tests changed, and why"). Expect the same specs to need the same change.
 - Production's plugin, export and usage card tests should pass without edits. If one fails, the restyle has touched behaviour.
-
-## 8. Not part of this work
-
-- The patient layer.
-- Plan and Payment pages (switched off in production, not designed).
-- Three production files that nothing uses: the old entry view, the source drawer and the starter cards. They are untouched in the reference build.
-- The mobile apps.

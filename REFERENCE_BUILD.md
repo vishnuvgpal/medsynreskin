@@ -45,15 +45,15 @@ The states page marks every state as one of three kinds. The lists live at the b
 | Front end only | 61 | Nothing is needed from the server |
 | Check with the server | 29 | The state depends on a particular code or message. Hover the state for what to confirm |
 
-The "check" states, grouped:
+The "check" states, grouped. The codes below were read from the server code on 17 Dec 2026. `SLO_BUILD_GUIDE.md` has the full state-by-state list.
 
-- **Sign-in and account codes:** `invalid_credentials`, the Google-only account refusal, `email_already_registered`, `invalid_reset_token`, a failed reset-email request.
+- **Sign-in and account codes:** `invalid_credentials`, `password_login_unavailable` (account made with Google), `email_already_registered`, `invalid_or_expired_password_reset_token`, a failed reset-email request.
 - **Access code codes:** `access_code_not_found`, `expired_access_code`, `access_code_fully_redeemed`, `inactive_access_code`, `duplicate_email_redemption`.
 - **Answer stream:** the friendly status words are matched to the status messages the stream sends (`lib/doctorsStatusWords.ts`); the failed answer with Retry; the non-medical reply.
-- **Uploads:** the refusal message shown in the question box, and `scanned_pdf_limit`.
-- **Usage:** the bar turns amber at 75 percent and red at 100. The question box shows a notice at 75 and switches off at 100. These thresholds are a front-end placeholder. Confirm what the server does at the limit, and whether credits (`is_over_limit`) should drive it instead.
+- **Uploads:** the refusal message shown in the question box, including `scanned_pdf_too_large`.
+- **Usage:** the bar turns amber at 75 percent and red at 100. The question box shows a notice at 75 and switches off at 100. These are front-end placeholders. The server does not act on the percentage; it refuses a question only for credits (`insufficient_credits`, `no_active_credit_allocation`). A decision is needed.
 - **Summary:** the failed summary, and the plugin being switched off.
-- **Errors:** conversation not found (404), conversation failed to load, server unavailable, session expired (401 after a failed refresh), no access grant.
+- **Errors:** conversation not found (`conversation_not_found`, 404), conversation failed to load, server unavailable, session ended (401 after a failed refresh), no access grant.
 
 ## What changed, by area
 
@@ -131,7 +131,7 @@ The "check" states, grouped:
 
 1. **Usage at the limit.** See "Usage" above.
 2. **Disclaimer page.** `/disclaimer` carries draft wording from the design. It needs the approved text.
-3. **Signed-out dialog wording** says "after a period without activity". Check it against the server's session rule.
+3. **Signed-out dialog.** The server ends a session when its refresh token runs out, not after a period without activity. The dialog says "Your session has ended".
 4. **Speed modes.** All five of production's modes are kept.
 
 ## Not in this build
