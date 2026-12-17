@@ -12,14 +12,9 @@ Three rules were followed.
 
 ## Read the history
 
-There are two commits.
+The first commit (`300d9b1`) is production, untouched. Everything after it is the reskin and the new states.
 
-| Commit | What it is |
-|---|---|
-| 1 | Production, untouched |
-| 2 | The reskin and the new states |
-
-`git diff HEAD~1 HEAD` shows every change. Outside `src/demo` and the tests it is 60 files changed, 24 added, 2 removed.
+`git diff 300d9b1 HEAD` shows every change. Outside `src/demo` and the tests it is 60 files changed, 24 added, 2 removed.
 
 ## Run it
 
@@ -96,11 +91,18 @@ The "check" states, grouped:
 - The order is Documents, the plugin's Summarise button, PDF, then the copy icon.
 - PDF and copy use production's own code: `lib/conversationExport.ts` and `composables/usePrintDocument.ts`. Nothing new.
 - A new conversation shows the title only (`hideActions`).
+- On a phone the bar shows the buttons only. See "Phone layout".
 
-**Summarise (production's plugin, restyled)**
-- `src/plugins` is production's, unchanged in logic and markup: the registry, the slot, the store, the polling, the panel, the review points, the safety list and the server-made PDF.
-- Only the `<style>` blocks of `SummariseAction`, `DoctorsSummaryPanel`, `DoctorsSummarySection` and `DoctorsSummaryFooter` changed, to use the tokens.
-- The panel sits beside the chat like the files panel, and slides over the chat on a phone.
+**Summarise (production's plugin, shown as a dialog)**
+- `src/plugins` keeps production's logic: the registry, the slot, the store, the polling, the review points, the safety list and the server-made PDF.
+- The summary opens as a dialog over the chat, not as a side panel. On a phone it fills the screen. This is the one place the plugin's markup changed: `DoctorsSummaryPanel` gains a backdrop around the panel, `role="dialog"`, and closes on Escape or a click outside. Its content, wording, props and events are the same.
+- The `<style>` blocks of `SummariseAction`, `DoctorsSummaryPanel`, `DoctorsSummarySection` and `DoctorsSummaryFooter` use the tokens. In the footer, Regenerate sits on the left, Copy and Download PDF on the right.
+- Because it is a dialog, it can never sit beside the open files panel and squeeze the chat.
+
+**Phone layout**
+- The chat's own bar shows only the buttons on a phone (Documents, Summarise, PDF, copy). The title is already in the phone top bar, so it is not repeated. A new or failed conversation shows no second bar.
+- Toasts show under the top bar on a phone, so they never cover the question box.
+- A long placeholder in the question box is cut to one line.
 
 **Usage card (production's fields, restyled)**
 - Production's script is kept as it is: team, available credits, credits used, the unmetered note, the three "no credits" notices, over limit, and the measurement gaps.

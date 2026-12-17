@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import DoctorsIcon from '@/components/medask-doctors/shared/DoctorsIcon.vue'
 import DoctorsSummaryFooter from '@/plugins/summary/components/DoctorsSummaryFooter.vue'
@@ -145,12 +145,34 @@ async function onCopy(): Promise<void> {
     isCopied.value = false
   }, 2000)
 }
+
+/** Escape closes the dialog, as it does for every other dialog in the app. */
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && props.isOpen) {
+    emit('close')
+  }
+}
+
+onMounted((): void => {
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount((): void => {
+  window.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>
+  <div
+    class="doctors-summary-backdrop"
+    :class="{ 'is-open': props.isOpen }"
+    @click.self="emit('close')"
+  >
   <aside
     class="doctors-summary-panel"
     :class="{ 'is-open': props.isOpen }"
+    role="dialog"
+    aria-modal="true"
     aria-label="Clinical summary"
   >
     <header class="doctors-summary-header">
@@ -162,7 +184,7 @@ async function onCopy(): Promise<void> {
         <button
           type="button"
           class="doctors-summary-close"
-          aria-label="Hide summary panel"
+          aria-label="Close summary"
           @click="emit('close')"
         >
           <DoctorsIcon name="close" :size="16" />
@@ -262,22 +284,35 @@ async function onCopy(): Promise<void> {
       @download="emit('download')"
     />
   </aside>
+  </div>
 </template>
 
 <style scoped lang="scss">
 @use '@/assets/css/doctors-mixins' as m;
 
-/* Sits beside the chat like the conversation files panel, and slides over the
-   chat on narrow screens. */
+/* A dialog over the chat. On a phone it fills the screen. */
+.doctors-summary-backdrop {
+  display: none;
+  z-index: 1300;
+  @include m.overlay;
+
+  &.is-open {
+    display: grid;
+    place-items: center;
+  }
+}
+
 .doctors-summary-panel {
   display: none;
   flex-direction: column;
-  flex-shrink: 0;
-  width: var(--docs-panel-width, 22rem);
-  min-width: 0;
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(760px, calc(100dvh - 48px));
   min-height: 0;
-  border-left: 1px solid var(--border-secondary);
+  overflow: hidden;
+  border-radius: var(--sheet-radius);
   background-color: var(--bg-primary);
+  box-shadow: var(--shadow-xl);
+  @include m.raised-surface;
 
   &.is-open {
     display: flex;
@@ -286,7 +321,7 @@ async function onCopy(): Promise<void> {
 
 .doctors-summary-header {
   flex-shrink: 0;
-  padding: 16px 20px;
+  padding: 20px 24px 16px;
   border-bottom: 1px solid var(--border-secondary);
   background-color: var(--bg-primary);
 }
@@ -301,13 +336,13 @@ async function onCopy(): Promise<void> {
 .doctors-summary-title {
   color: var(--text-primary);
   font-weight: 600;
-  @include m.text-md;
+  @include m.text-lg;
 }
 
 .doctors-summary-subtitle {
   margin-top: 2px;
   color: var(--text-tertiary);
-  @include m.text-xs;
+  @include m.text-sm;
 }
 
 .doctors-summary-close {
@@ -318,7 +353,7 @@ async function onCopy(): Promise<void> {
 .doctors-summary-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 20px;
+  padding: 0 24px;
   overflow-x: hidden;
   overflow-y: auto;
   @include m.thin-scrollbar;
@@ -443,30 +478,16 @@ async function onCopy(): Promise<void> {
   }
 }
 
-@media (max-width: 980px) {
-  .doctors-summary-panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1100;
-    display: flex;
-    width: min(var(--docs-panel-width, 22rem), 100vw);
-    box-shadow: var(--shadow-xl);
-    @include m.raised-surface;
-    transform: translateX(100%);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-
-    &.is-open {
-      transform: translateX(0);
-    }
-  }
-}
-
-@media (max-width: 767px) {
+@include m.below-md {
   .doctors-summary-panel {
     width: 100vw;
-    border-left: 0;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .doctors-summary-header {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
   }
 }
 </style>

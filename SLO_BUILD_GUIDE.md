@@ -20,7 +20,7 @@ A design reskin of the doctor app that is live today. Same features, same APIs, 
 | `REFERENCE_BUILD.md` | Every change by area, what was left as production has it, and what to confirm |
 | The Figma files | The design source: design system, web app |
 
-The repository has two commits. The first is production untouched (sentinel `main`, 17 Dec 2026). The second is the reskin. `git diff HEAD~1 HEAD` shows every change, and `git diff HEAD~1 HEAD -- <file>` shows the change to one file.
+The first commit is production untouched (sentinel `main`, 17 Dec 2026). Everything after it is the reskin. `git diff 300d9b1 HEAD` shows every change, and `git diff 300d9b1 HEAD -- <file>` shows the change to one file.
 
 The reference build uses your file names, class names, props, store shapes and folder layout, and follows `AGENTS.md`. It passes type check and all 726 tests, including production's own plugin and export tests.
 
@@ -45,7 +45,7 @@ Six requests, in this order. Each one leaves the app working and can be merged b
 | 1 | Design foundations and dark mode | none |
 | 2 | App shell: menu, search, usage card, dialogs, toasts, error pages | 1 |
 | 3 | Chat: empty chat, conversation, question box, files panel, top bar | 1, 2 |
-| 4 | Summary panel restyle | 1, 3 |
+| 4 | Summary as a dialog | 1, 3 |
 | 5 | Sign-in and onboarding | 1 |
 | 6 | Settings and legal pages | 1, 2 |
 
@@ -172,6 +172,9 @@ files panel and the top bar, in the new design.
 - The top bar order is Documents, the plugin actions, PDF, copy. PDF and
   copy use the export code production already has. A new conversation
   shows the title only.
+- On a phone the chat's bar shows the buttons only, because the phone top
+  bar already carries the title. Toasts show under the top bar, not over
+  the question box.
 - All five speed modes stay.
 - There is no Stop button and no answer feedback.
 
@@ -195,35 +198,41 @@ The summary panel (request 4). Any change to the chat API or the stream.
 <reference>/REFERENCE_BUILD.md, sections "Chat" and "Top bar".
 ```
 
-### Request 4: Summary panel restyle
+### Request 4: Summary as a dialog
 
 ```
 ## What this is
-The Summarise button and the clinical summary panel get the new design.
-Nothing about how a summary is made, checked, shown or downloaded changes.
+The Summarise button and the clinical summary get the new design, and the
+summary opens as a dialog over the chat, not as a panel beside it. Nothing
+about how a summary is made, checked or downloaded changes.
 
 ## Rules
-- Style only. The plugin's logic, markup, wording, polling and PDF
-  download stay as they are.
-- The panel sits beside the chat like the files panel, and slides over
-  the chat on a phone.
+- The summary is a centred dialog on wide screens and fills the screen on
+  a phone. Escape, the close button and a click outside all close it.
+- The plugin's logic, wording, polling and PDF download stay as they are.
+  The only markup change is the dialog wrapper around the panel.
 - The safety block, the review points and the disclosure keep their
   content and order.
+- In the footer, Regenerate is on the left; Copy and Download PDF are on
+  the right. On a phone the three share one row.
+- The dialog can be open over the files panel. The two never sit side by
+  side.
 
 ## Out of scope
 Any change to the summary plugin's behaviour or API.
 
 ## Done when
 - State C15 (being written, ready with review points, failed, switched
-  off) matches the reference build in light and dark.
+  off) matches the reference build in light and dark, on a wide screen
+  and on a phone.
 - The plugin's existing tests pass unchanged.
 
 ## Open questions
 None.
 
 ## Screens and references
-<reference>/src/plugins/summary/components: only the style blocks differ
-from production.
+<reference>/src/plugins/summary/components. `git diff 300d9b1 HEAD` on
+DoctorsSummaryPanel.vue shows the wrapper and the styles.
 ```
 
 ### Request 5: Sign-in and onboarding

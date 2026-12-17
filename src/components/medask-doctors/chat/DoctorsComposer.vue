@@ -932,6 +932,10 @@ onBeforeUnmount((): void => {
 
   &::placeholder {
     color: var(--text-quaternary);
+    /* One line, so a long placeholder is cut with dots, not clipped mid-line. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &:focus-visible {

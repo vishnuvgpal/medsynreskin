@@ -29,7 +29,10 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="doctors-chat-topbar">
+  <div
+    class="doctors-chat-topbar"
+    :class="{ 'has-back': Boolean(props.backTo), 'is-title-only': props.hideActions }"
+  >
     <div class="doctors-chat-topbar-leading">
       <button
         v-if="props.backTo"
@@ -193,7 +196,20 @@ const emit = defineEmits<{
   }
 
   .doctors-chat-topbar-actions {
-    gap: 4px;
+    gap: 6px;
+  }
+
+  /* The phone top bar already shows the title, so it is not repeated here. */
+  .doctors-chat-topbar-title {
+    display: none;
+  }
+
+  .doctors-chat-topbar:not(.has-back) .doctors-chat-topbar-leading {
+    display: none;
+  }
+
+  .doctors-chat-topbar.is-title-only:not(.has-back) {
+    display: none;
   }
 
   .doctors-chat-topbar-action-label {

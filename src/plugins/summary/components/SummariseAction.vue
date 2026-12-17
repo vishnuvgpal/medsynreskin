@@ -47,10 +47,4 @@ const summaryStore = useMedaskDoctorsSummaryStore()
     background-color: var(--bg-secondary);
   }
 }
-
-@media (max-width: 767px) {
-  .summary-plugin-action span {
-    display: none;
-  }
-}
 </style>
