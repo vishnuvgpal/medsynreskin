@@ -329,9 +329,44 @@ table {
     }
   }
 
-  // Group labels in References, for example "Textbooks & Guidelines".
-  p > em:only-child {
-    color: var(--text-secondary);
+  // References: a quieter block than Key Points. Pale blue, no accent bar,
+  // smaller text. The group labels ("Textbooks & Guidelines") are captions.
+  .medask-prose-references {
+    margin: 20px 0 4px;
+    padding: 14px 16px;
+    border-radius: var(--radius-xl);
+    background: var(--bg-info);
+    @include m.text-sm;
+
+    h1,
+    h2,
+    h3 {
+      margin: 0 0 8px;
+      color: var(--text-brand-secondary);
+      font-size: var(--text-md-size);
+      line-height: 24px;
+    }
+
+    p {
+      margin: 10px 0 4px;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    p > em:only-child {
+      color: var(--text-tertiary);
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      @include m.text-xs;
+    }
   }
 
   a {

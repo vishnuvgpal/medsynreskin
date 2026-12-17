@@ -49,6 +49,7 @@ Be explicit about these in the specs, so Slo does not restyle something that is 
 | Files panel | Opens by itself on a conversation | Starts closed |
 | Profile in Settings | Always editable | Shown first, edited on request |
 | Answer status line | The server's own text | Fixed, friendly words matched to the server's text |
+| References in an answer | Plain text under a heading, like the rest of the answer | Its own pale blue block, smaller text |
 | Chat bar on a phone | Title and buttons | Buttons only; the phone top bar has the title |
 
 **Left in the code, not shown, not restyled**
@@ -204,6 +205,11 @@ files panel and the top bar, in the new design.
   section. The answer arrives structured from the server as it does
   today; do not change how it is parsed.
 - Citation tags stay exactly as production shows them.
+- The References section of an answer sits in its own pale blue block,
+  with smaller text and no accent bar, so it reads as separate from Key
+  Points and quieter than it. It is always open. The front end finds the
+  section by its "References" heading; an answer without that heading is
+  shown as it is. Copy and PDF are unchanged.
 - While an answer is prepared, the status line uses fixed, friendly words
   matched to the status messages the server sends.
 - A failed answer shows Retry.

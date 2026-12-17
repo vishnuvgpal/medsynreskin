@@ -81,6 +81,7 @@ The "check" states, grouped. The codes below were read from the server code on 1
 **Chat**
 - The empty chat is the MedSyn mark and "Ask a clinical question". No sample-question cards.
 - Each answer sits in a bordered block, with the coloured Key Points section.
+- References sit in their own pale blue block (`.medask-prose-references`). `composables/useMarkdown.ts` wraps the section that starts at the "References" heading; the styles are in `main.scss`.
 - Friendly status words while an answer is prepared.
 - Retry on a failed answer. "Jump to latest" when scrolled up.
 - Refused and failed files show inside the question box, not as a toast.
